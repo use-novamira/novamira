@@ -80,7 +80,8 @@ function on_query($query)
         return '';
     }
     flush_pending();
-    facts_before_query(state()['facts']);
+    $current = state();
+    facts_before_query($current['facts']);
     // The history is what the AI restores from, so its code may read it, for a backup too, but never change it.
     // Another plugin's ability is only recorded, and the journal does not record itself.
     if (Confirmations\sql_names_table($query, table())) {

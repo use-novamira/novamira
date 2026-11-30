@@ -4,6 +4,7 @@ Unreleased
 * Fix: Sites with another plugin that bundles a different version of a library Novamira also uses now load normally, where pages previously stopped with a PHP error.
 * Fix: When another plugin loads an older version of a library used by Novamira's code check, PHP calls from your AI no longer all wait for your approval: only those at or above your level do.
 * Fix: On sites whose database connection uses a different character set than their tables, requests with accented or other non-ASCII characters can now be approved or rejected, where both buttons previously answered that another tab had updated the request.
+* Fix: On PHP 8.6 with OPcache enabled, your AI's PHP calls no longer come back with a "Trying to access array offset on array" warning from Novamira.
 * Fix: Hiding secrets now also covers private keys that arrive cut short and database rows your AI reads with PHP.
 * Fix: The Block Editor Queue page now stops contacting the site when your WordPress session expires or access is denied, and asks you to log in again, where it previously kept sending requests every few seconds.
 * Fix: On WordPress 7.2, a call with input WordPress would refuse now goes back to your AI right away, where you could previously approve it and see it fail afterwards.
