@@ -7,11 +7,11 @@ declare(strict_types=1);
 
 namespace Novamira\Confirmations;
 
-use PhpParser\Node;
-use PhpParser\NodeFinder;
-use PhpParser\NodeTraverser;
-use PhpParser\ParserFactory;
-use PhpParser\PrettyPrinter\Standard;
+use Novamira\Vendor\PhpParser\Node;
+use Novamira\Vendor\PhpParser\NodeFinder;
+use Novamira\Vendor\PhpParser\NodeTraverser;
+use Novamira\Vendor\PhpParser\ParserFactory;
+use Novamira\Vendor\PhpParser\PrettyPrinter\Standard;
 
 if (!defined('ABSPATH')) {
     exit();
@@ -158,7 +158,7 @@ function analyze_source(string $source): array
     $parser = (new ParserFactory())->createForHostVersion();
     try {
         $ast = $parser->parse($source);
-    } catch (\PhpParser\Error) {
+    } catch (\Novamira\Vendor\PhpParser\Error) {
         // PHP itself refuses code that does not parse before running any of it.
         return analysis_result(['parse_error']);
     }

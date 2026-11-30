@@ -13,20 +13,20 @@ declare(strict_types=1);
 namespace Novamira\Journal;
 
 use Novamira\Confirmations;
-use PhpMyAdmin\SqlParser\Components\ArrayObj;
-use PhpMyAdmin\SqlParser\Components\Condition;
-use PhpMyAdmin\SqlParser\Components\Expression;
-use PhpMyAdmin\SqlParser\Components\Limit;
-use PhpMyAdmin\SqlParser\Components\OrderKeyword;
-use PhpMyAdmin\SqlParser\Parser;
-use PhpMyAdmin\SqlParser\Statement;
-use PhpMyAdmin\SqlParser\Statements\AlterStatement;
-use PhpMyAdmin\SqlParser\Statements\DeleteStatement;
-use PhpMyAdmin\SqlParser\Statements\DropStatement;
-use PhpMyAdmin\SqlParser\Statements\InsertStatement;
-use PhpMyAdmin\SqlParser\Statements\ReplaceStatement;
-use PhpMyAdmin\SqlParser\Statements\TruncateStatement;
-use PhpMyAdmin\SqlParser\Statements\UpdateStatement;
+use Novamira\Vendor\PhpMyAdmin\SqlParser\Components\ArrayObj;
+use Novamira\Vendor\PhpMyAdmin\SqlParser\Components\Condition;
+use Novamira\Vendor\PhpMyAdmin\SqlParser\Components\Expression;
+use Novamira\Vendor\PhpMyAdmin\SqlParser\Components\Limit;
+use Novamira\Vendor\PhpMyAdmin\SqlParser\Components\OrderKeyword;
+use Novamira\Vendor\PhpMyAdmin\SqlParser\Parser;
+use Novamira\Vendor\PhpMyAdmin\SqlParser\Statement;
+use Novamira\Vendor\PhpMyAdmin\SqlParser\Statements\AlterStatement;
+use Novamira\Vendor\PhpMyAdmin\SqlParser\Statements\DeleteStatement;
+use Novamira\Vendor\PhpMyAdmin\SqlParser\Statements\DropStatement;
+use Novamira\Vendor\PhpMyAdmin\SqlParser\Statements\InsertStatement;
+use Novamira\Vendor\PhpMyAdmin\SqlParser\Statements\ReplaceStatement;
+use Novamira\Vendor\PhpMyAdmin\SqlParser\Statements\TruncateStatement;
+use Novamira\Vendor\PhpMyAdmin\SqlParser\Statements\UpdateStatement;
 
 if (!defined('ABSPATH')) {
     exit();

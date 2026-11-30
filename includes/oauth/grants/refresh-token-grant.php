@@ -7,8 +7,8 @@ declare(strict_types=1);
 
 namespace Novamira\OAuth\Grants;
 
-use League\OAuth2\Server\Grant\RefreshTokenGrant as LeagueRefreshTokenGrant;
-use Psr\Http\Message\ServerRequestInterface;
+use Novamira\Vendor\League\OAuth2\Server\Grant\RefreshTokenGrant as LeagueRefreshTokenGrant;
+use Novamira\Vendor\Psr\Http\Message\ServerRequestInterface;
 
 if (!defined('ABSPATH')) {
     exit();

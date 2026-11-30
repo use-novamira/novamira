@@ -7,9 +7,9 @@ declare(strict_types=1);
 
 namespace Novamira\OAuth\Endpoints\Introspect;
 
-use League\OAuth2\Server\Exception\OAuthServerException;
 use Novamira\OAuth\Bridge;
 use Novamira\OAuth\ServerFactory;
+use Novamira\Vendor\League\OAuth2\Server\Exception\OAuthServerException;
 use WP_REST_Request;
 use WP_REST_Response;
 

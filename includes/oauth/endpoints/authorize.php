@@ -7,11 +7,11 @@ declare(strict_types=1);
 
 namespace Novamira\OAuth\Endpoints\Authorize;
 
-use League\OAuth2\Server\Entities\ClientEntityInterface;
-use League\OAuth2\Server\RedirectUriValidators\RedirectUriValidator;
 use Novamira\OAuth\ClientValidation;
 use Novamira\OAuth\Repositories\ClientRepository;
 use Novamira\OAuth\Repositories\PendingAuthorizationRepository;
+use Novamira\Vendor\League\OAuth2\Server\Entities\ClientEntityInterface;
+use Novamira\Vendor\League\OAuth2\Server\RedirectUriValidators\RedirectUriValidator;
 
 if (!defined('ABSPATH')) {
     exit();

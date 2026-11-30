@@ -7,7 +7,6 @@ declare(strict_types=1);
 
 namespace Novamira\OAuth\Consent;
 
-use League\OAuth2\Server\Exception\OAuthServerException;
 use Novamira\OAuth\Bridge;
 use Novamira\OAuth\ClientValidation;
 use Novamira\OAuth\Keys\KeyBootstrapError;
@@ -15,6 +14,7 @@ use Novamira\OAuth\Repositories\ClientRepository;
 use Novamira\OAuth\Repositories\PendingAuthorizationRepository;
 use Novamira\OAuth\Repositories\UserEntity;
 use Novamira\OAuth\ServerFactory;
+use Novamira\Vendor\League\OAuth2\Server\Exception\OAuthServerException;
 
 if (!defined('ABSPATH')) {
     exit();

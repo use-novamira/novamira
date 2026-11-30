@@ -25,8 +25,8 @@ if (!function_exists('rest_url')) {
     }
 }
 
-use League\OAuth2\Server\CryptKey;
-use League\OAuth2\Server\Entities\ScopeEntityInterface;
+use Novamira\Vendor\League\OAuth2\Server\CryptKey;
+use Novamira\Vendor\League\OAuth2\Server\Entities\ScopeEntityInterface;
 use Novamira\OAuth\Repositories\AccessTokenEntity;
 use PHPUnit\Framework\TestCase;
 

@@ -8,11 +8,11 @@ declare(strict_types=1);
 namespace Novamira\OAuth\Repositories;
 
 use DateTimeImmutable;
-use League\OAuth2\Server\Entities\RefreshTokenEntityInterface;
-use League\OAuth2\Server\Entities\Traits\EntityTrait;
-use League\OAuth2\Server\Entities\Traits\RefreshTokenTrait;
-use League\OAuth2\Server\Exception\OAuthServerException;
-use League\OAuth2\Server\Repositories\RefreshTokenRepositoryInterface;
+use Novamira\Vendor\League\OAuth2\Server\Entities\RefreshTokenEntityInterface;
+use Novamira\Vendor\League\OAuth2\Server\Entities\Traits\EntityTrait;
+use Novamira\Vendor\League\OAuth2\Server\Entities\Traits\RefreshTokenTrait;
+use Novamira\Vendor\League\OAuth2\Server\Exception\OAuthServerException;
+use Novamira\Vendor\League\OAuth2\Server\Repositories\RefreshTokenRepositoryInterface;
 
 if (!defined('ABSPATH')) {
     exit();

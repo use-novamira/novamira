@@ -8,16 +8,16 @@ declare(strict_types=1);
 namespace Novamira\OAuth\Grants;
 
 use DateInterval;
-use League\OAuth2\Server\Exception\OAuthServerException;
-use League\OAuth2\Server\Grant\AbstractGrant;
-use League\OAuth2\Server\Repositories\RefreshTokenRepositoryInterface;
-use League\OAuth2\Server\RequestAccessTokenEvent;
-use League\OAuth2\Server\RequestEvent;
-use League\OAuth2\Server\RequestRefreshTokenEvent;
-use League\OAuth2\Server\ResponseTypes\ResponseTypeInterface;
 use Novamira\OAuth\Repositories\DeviceCodeRepository;
 use Novamira\OAuth\Repositories\DeviceCodeStore;
-use Psr\Http\Message\ServerRequestInterface;
+use Novamira\Vendor\League\OAuth2\Server\Exception\OAuthServerException;
+use Novamira\Vendor\League\OAuth2\Server\Grant\AbstractGrant;
+use Novamira\Vendor\League\OAuth2\Server\Repositories\RefreshTokenRepositoryInterface;
+use Novamira\Vendor\League\OAuth2\Server\RequestAccessTokenEvent;
+use Novamira\Vendor\League\OAuth2\Server\RequestEvent;
+use Novamira\Vendor\League\OAuth2\Server\RequestRefreshTokenEvent;
+use Novamira\Vendor\League\OAuth2\Server\ResponseTypes\ResponseTypeInterface;
+use Novamira\Vendor\Psr\Http\Message\ServerRequestInterface;
 
 if (!defined('ABSPATH')) {
     exit();

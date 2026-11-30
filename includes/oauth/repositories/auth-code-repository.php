@@ -8,13 +8,13 @@ declare(strict_types=1);
 namespace Novamira\OAuth\Repositories;
 
 use DateTimeImmutable;
-use League\OAuth2\Server\Entities\AuthCodeEntityInterface;
-use League\OAuth2\Server\Entities\ScopeEntityInterface;
-use League\OAuth2\Server\Entities\Traits\AuthCodeTrait;
-use League\OAuth2\Server\Entities\Traits\EntityTrait;
-use League\OAuth2\Server\Entities\Traits\TokenEntityTrait;
-use League\OAuth2\Server\Exception\OAuthServerException;
-use League\OAuth2\Server\Repositories\AuthCodeRepositoryInterface;
+use Novamira\Vendor\League\OAuth2\Server\Entities\AuthCodeEntityInterface;
+use Novamira\Vendor\League\OAuth2\Server\Entities\ScopeEntityInterface;
+use Novamira\Vendor\League\OAuth2\Server\Entities\Traits\AuthCodeTrait;
+use Novamira\Vendor\League\OAuth2\Server\Entities\Traits\EntityTrait;
+use Novamira\Vendor\League\OAuth2\Server\Entities\Traits\TokenEntityTrait;
+use Novamira\Vendor\League\OAuth2\Server\Exception\OAuthServerException;
+use Novamira\Vendor\League\OAuth2\Server\Repositories\AuthCodeRepositoryInterface;
 
 if (!defined('ABSPATH')) {
     exit();

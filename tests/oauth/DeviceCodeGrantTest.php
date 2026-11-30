@@ -32,14 +32,14 @@ if (!function_exists('wp_login_url')) {
     }
 }
 
-use League\OAuth2\Server\AuthorizationServer;
-use League\OAuth2\Server\CryptKey;
-use League\OAuth2\Server\Entities\AccessTokenEntityInterface;
-use League\OAuth2\Server\Entities\ClientEntityInterface;
-use League\OAuth2\Server\Entities\RefreshTokenEntityInterface;
-use League\OAuth2\Server\Repositories\AccessTokenRepositoryInterface;
-use League\OAuth2\Server\Repositories\ClientRepositoryInterface;
-use League\OAuth2\Server\Repositories\RefreshTokenRepositoryInterface;
+use Novamira\Vendor\League\OAuth2\Server\AuthorizationServer;
+use Novamira\Vendor\League\OAuth2\Server\CryptKey;
+use Novamira\Vendor\League\OAuth2\Server\Entities\AccessTokenEntityInterface;
+use Novamira\Vendor\League\OAuth2\Server\Entities\ClientEntityInterface;
+use Novamira\Vendor\League\OAuth2\Server\Entities\RefreshTokenEntityInterface;
+use Novamira\Vendor\League\OAuth2\Server\Repositories\AccessTokenRepositoryInterface;
+use Novamira\Vendor\League\OAuth2\Server\Repositories\ClientRepositoryInterface;
+use Novamira\Vendor\League\OAuth2\Server\Repositories\RefreshTokenRepositoryInterface;
 use Novamira\OAuth\Endpoints\Device;
 use Novamira\OAuth\Grants\DeviceCodeGrant;
 use Novamira\OAuth\Repositories\AccessTokenEntity;
@@ -48,8 +48,8 @@ use Novamira\OAuth\Repositories\DeviceCodeRepository;
 use Novamira\OAuth\Repositories\DeviceCodeStore;
 use Novamira\OAuth\Repositories\RefreshTokenEntity;
 use Novamira\OAuth\Repositories\ScopeRepository;
-use Nyholm\Psr7\Factory\Psr17Factory;
-use Nyholm\Psr7\ServerRequest;
+use Novamira\Vendor\Nyholm\Psr7\Factory\Psr17Factory;
+use Novamira\Vendor\Nyholm\Psr7\ServerRequest;
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/../../includes/oauth/bootstrap.php';
@@ -218,7 +218,7 @@ final class DeviceCodeGrantTest extends TestCase
     {
         try {
             $this->exchange($server, $device_code);
-        } catch (\League\OAuth2\Server\Exception\OAuthServerException $e) {
+        } catch (\Novamira\Vendor\League\OAuth2\Server\Exception\OAuthServerException $e) {
             return $e->getErrorType();
         }
         self::fail('The token request should not have succeeded.');

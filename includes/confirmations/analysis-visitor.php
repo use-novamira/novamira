@@ -7,8 +7,8 @@ declare(strict_types=1);
 
 namespace Novamira\Confirmations;
 
-use PhpParser\Node;
-use PhpParser\NodeVisitorAbstract;
+use Novamira\Vendor\PhpParser\Node;
+use Novamira\Vendor\PhpParser\NodeVisitorAbstract;
 
 if (!defined('ABSPATH')) {
     exit();

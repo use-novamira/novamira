@@ -81,16 +81,16 @@ if (!class_exists('WP_Error')) {
     }
 }
 
-use Lcobucci\JWT\Configuration;
-use Lcobucci\JWT\Signer\Key\InMemory;
-use Lcobucci\JWT\Signer\Rsa\Sha256;
-use League\OAuth2\Server\CryptKey;
-use League\OAuth2\Server\Entities\AccessTokenEntityInterface;
-use League\OAuth2\Server\Entities\ClientEntityInterface;
-use League\OAuth2\Server\Entities\ScopeEntityInterface;
-use League\OAuth2\Server\Exception\OAuthServerException;
-use League\OAuth2\Server\Repositories\AccessTokenRepositoryInterface;
-use League\OAuth2\Server\ResourceServer;
+use Novamira\Vendor\Lcobucci\JWT\Configuration;
+use Novamira\Vendor\Lcobucci\JWT\Signer\Key\InMemory;
+use Novamira\Vendor\Lcobucci\JWT\Signer\Rsa\Sha256;
+use Novamira\Vendor\League\OAuth2\Server\CryptKey;
+use Novamira\Vendor\League\OAuth2\Server\Entities\AccessTokenEntityInterface;
+use Novamira\Vendor\League\OAuth2\Server\Entities\ClientEntityInterface;
+use Novamira\Vendor\League\OAuth2\Server\Entities\ScopeEntityInterface;
+use Novamira\Vendor\League\OAuth2\Server\Exception\OAuthServerException;
+use Novamira\Vendor\League\OAuth2\Server\Repositories\AccessTokenRepositoryInterface;
+use Novamira\Vendor\League\OAuth2\Server\ResourceServer;
 use Novamira\OAuth\Repositories\AccessTokenEntity;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

@@ -32,7 +32,46 @@
 	},
 	"scripts": {
 		"scope-mcp-adapter": "@php bin/scope-mcp-adapter.php",
+		"prefix-dependencies": "@php bin/prefix-dependencies.php",
+		"pre-autoload-dump": "@prefix-dependencies",
 		"post-install-cmd": "@scope-mcp-adapter",
 		"post-update-cmd": "@scope-mcp-adapter"
+	},
+	"extra": {
+		"strauss": {
+			"target_directory": "vendor-prefixed",
+			"namespace_prefix": "Novamira\\Vendor\\",
+			"classmap_prefix": "Novamira_Vendor_",
+			"constant_prefix": "NOVAMIRA_VENDOR_",
+			"exclude_from_copy": {
+				"packages": [
+					"automattic/jetpack-autoloader",
+					"wordpress/mcp-adapter",
+					"wordpress/php-mcp-schema",
+					"symfony/polyfill-mbstring",
+					"symfony/polyfill-php80",
+					"paragonie/random_compat"
+				],
+				"file_patterns": [
+					"/\\/tests?\\//",
+					"/\\/docs?\\//",
+					"/\\/bin\\//",
+					"/\\/tools\\//",
+					"/\\/grammar\\//"
+				]
+			},
+			"delete_vendor_packages": false,
+			"include_modified_date": false,
+			"update_call_sites": false
+		}
+	},
+	"autoload": {
+		"classmap": [
+			"vendor-prefixed/"
+		],
+		"exclude-from-classmap": [
+			"vendor-prefixed/composer/",
+			"vendor-prefixed/autoload.php"
+		]
 	}
 }

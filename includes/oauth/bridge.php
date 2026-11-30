@@ -7,11 +7,11 @@ declare(strict_types=1);
 
 namespace Novamira\OAuth\Bridge;
 
-use Nyholm\Psr7\Factory\Psr17Factory;
-use Nyholm\Psr7\ServerRequest;
-use Nyholm\Psr7\Stream;
-use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
+use Novamira\Vendor\Nyholm\Psr7\Factory\Psr17Factory;
+use Novamira\Vendor\Nyholm\Psr7\ServerRequest;
+use Novamira\Vendor\Nyholm\Psr7\Stream;
+use Novamira\Vendor\Psr\Http\Message\ResponseInterface;
+use Novamira\Vendor\Psr\Http\Message\ServerRequestInterface;
 use WP_REST_Request;
 use WP_REST_Response;
 

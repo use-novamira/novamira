@@ -25,18 +25,18 @@ if (!function_exists('rest_url')) {
     }
 }
 
-use League\OAuth2\Server\AuthorizationServer;
-use League\OAuth2\Server\CryptKey;
-use League\OAuth2\Server\Entities\AccessTokenEntityInterface;
-use League\OAuth2\Server\Entities\AuthCodeEntityInterface;
-use League\OAuth2\Server\Entities\ClientEntityInterface;
-use League\OAuth2\Server\Entities\RefreshTokenEntityInterface;
-use League\OAuth2\Server\Grant\AuthCodeGrant;
-use League\OAuth2\Server\Repositories\AccessTokenRepositoryInterface;
-use League\OAuth2\Server\Repositories\AuthCodeRepositoryInterface;
-use League\OAuth2\Server\Repositories\ClientRepositoryInterface;
-use League\OAuth2\Server\Repositories\RefreshTokenRepositoryInterface;
-use League\OAuth2\Server\Repositories\ScopeRepositoryInterface;
+use Novamira\Vendor\League\OAuth2\Server\AuthorizationServer;
+use Novamira\Vendor\League\OAuth2\Server\CryptKey;
+use Novamira\Vendor\League\OAuth2\Server\Entities\AccessTokenEntityInterface;
+use Novamira\Vendor\League\OAuth2\Server\Entities\AuthCodeEntityInterface;
+use Novamira\Vendor\League\OAuth2\Server\Entities\ClientEntityInterface;
+use Novamira\Vendor\League\OAuth2\Server\Entities\RefreshTokenEntityInterface;
+use Novamira\Vendor\League\OAuth2\Server\Grant\AuthCodeGrant;
+use Novamira\Vendor\League\OAuth2\Server\Repositories\AccessTokenRepositoryInterface;
+use Novamira\Vendor\League\OAuth2\Server\Repositories\AuthCodeRepositoryInterface;
+use Novamira\Vendor\League\OAuth2\Server\Repositories\ClientRepositoryInterface;
+use Novamira\Vendor\League\OAuth2\Server\Repositories\RefreshTokenRepositoryInterface;
+use Novamira\Vendor\League\OAuth2\Server\Repositories\ScopeRepositoryInterface;
 use Novamira\OAuth\Grants\RefreshTokenGrant;
 use Novamira\OAuth\Repositories\AccessTokenEntity;
 use Novamira\OAuth\Repositories\AuthCodeEntity;
@@ -45,8 +45,8 @@ use Novamira\OAuth\Repositories\RefreshTokenEntity;
 use Novamira\OAuth\Repositories\ScopeEntity;
 use Novamira\OAuth\Repositories\ScopeRepository;
 use Novamira\OAuth\Repositories\UserEntity;
-use Nyholm\Psr7\Factory\Psr17Factory;
-use Nyholm\Psr7\ServerRequest;
+use Novamira\Vendor\Nyholm\Psr7\Factory\Psr17Factory;
+use Novamira\Vendor\Nyholm\Psr7\ServerRequest;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

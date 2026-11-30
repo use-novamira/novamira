@@ -7,10 +7,10 @@ declare(strict_types=1);
 
 namespace Novamira\OAuth\Repositories;
 
-use League\OAuth2\Server\Entities\ClientEntityInterface;
-use League\OAuth2\Server\Entities\Traits\ClientTrait;
-use League\OAuth2\Server\Entities\Traits\EntityTrait;
-use League\OAuth2\Server\Repositories\ClientRepositoryInterface;
+use Novamira\Vendor\League\OAuth2\Server\Entities\ClientEntityInterface;
+use Novamira\Vendor\League\OAuth2\Server\Entities\Traits\ClientTrait;
+use Novamira\Vendor\League\OAuth2\Server\Entities\Traits\EntityTrait;
+use Novamira\Vendor\League\OAuth2\Server\Repositories\ClientRepositoryInterface;
 
 if (!defined('ABSPATH')) {
     exit();

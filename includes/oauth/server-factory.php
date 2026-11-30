@@ -8,9 +8,6 @@ declare(strict_types=1);
 namespace Novamira\OAuth\ServerFactory;
 
 use DateInterval;
-use League\OAuth2\Server\AuthorizationServer;
-use League\OAuth2\Server\Grant\AuthCodeGrant;
-use League\OAuth2\Server\ResourceServer;
 use Novamira\OAuth\Endpoints\Device;
 use Novamira\OAuth\Grants\DeviceCodeGrant;
 use Novamira\OAuth\Grants\RefreshTokenGrant;
@@ -21,6 +18,9 @@ use Novamira\OAuth\Repositories\ClientRepository;
 use Novamira\OAuth\Repositories\DeviceCodeRepository;
 use Novamira\OAuth\Repositories\RefreshTokenRepository;
 use Novamira\OAuth\Repositories\ScopeRepository;
+use Novamira\Vendor\League\OAuth2\Server\AuthorizationServer;
+use Novamira\Vendor\League\OAuth2\Server\Grant\AuthCodeGrant;
+use Novamira\Vendor\League\OAuth2\Server\ResourceServer;
 
 if (!defined('ABSPATH')) {
     exit();

@@ -28,7 +28,7 @@ function load_client_repository(): bool
 {
     if (
         !oauth_storage_available()
-        || !interface_exists(\League\OAuth2\Server\Repositories\ClientRepositoryInterface::class)
+        || !interface_exists(\Novamira\Vendor\League\OAuth2\Server\Repositories\ClientRepositoryInterface::class)
     ) {
         return false;
     }

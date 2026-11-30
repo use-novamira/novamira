@@ -7,10 +7,10 @@ declare(strict_types=1);
 
 namespace Novamira\OAuth\Middleware;
 
-use League\OAuth2\Server\Exception\OAuthServerException;
-use League\OAuth2\Server\ResourceServer;
 use Novamira\OAuth\Bridge;
 use Novamira\OAuth\ServerFactory;
+use Novamira\Vendor\League\OAuth2\Server\Exception\OAuthServerException;
+use Novamira\Vendor\League\OAuth2\Server\ResourceServer;
 use WP_Error;
 use WP_REST_Request;
 

@@ -7,7 +7,7 @@ declare(strict_types=1);
 
 namespace Novamira\OAuth\Keys;
 
-use League\OAuth2\Server\CryptKey;
+use Novamira\Vendor\League\OAuth2\Server\CryptKey;
 use OpenSSLAsymmetricKey;
 
 if (!defined('ABSPATH')) {

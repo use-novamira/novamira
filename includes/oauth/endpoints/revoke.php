@@ -7,13 +7,13 @@ declare(strict_types=1);
 
 namespace Novamira\OAuth\Endpoints\Revoke;
 
-use Defuse\Crypto\Crypto;
 use Novamira\OAuth\Bridge;
 use Novamira\OAuth\ClientValidation;
 use Novamira\OAuth\Keys;
 use Novamira\OAuth\Repositories\AccessTokenRepository;
 use Novamira\OAuth\Repositories\RefreshTokenRepository;
 use Novamira\OAuth\ServerFactory;
+use Novamira\Vendor\Defuse\Crypto\Crypto;
 use WP_REST_Request;
 use WP_REST_Response;
 

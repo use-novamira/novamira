@@ -19,8 +19,8 @@ if (!function_exists('add_action')) {
     }
 }
 
-use League\OAuth2\Server\Entities\ClientEntityInterface;
-use League\OAuth2\Server\Entities\ScopeEntityInterface;
+use Novamira\Vendor\League\OAuth2\Server\Entities\ClientEntityInterface;
+use Novamira\Vendor\League\OAuth2\Server\Entities\ScopeEntityInterface;
 use Novamira\OAuth\Repositories\ScopeEntity;
 use Novamira\OAuth\Repositories\ScopeRepository;
 use PHPUnit\Framework\Attributes\DataProvider;
