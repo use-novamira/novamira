@@ -1,11 +1,12 @@
 Unreleased
-* Tweak: Other plugins' abilities that declare themselves read-only in the MCP format now run right away like other read-only abilities, without your AI rating them.
-* Tweak: You can turn off hiding secrets from your AI in Novamira > AI Activity > Settings. It is on by default and replaces the keys, passwords and API keys Novamira recognizes in what your AI reads with [redacted]; it lowers the chance of exposing them by accident and is not a security boundary.
-* Fix: Secret redaction now also covers truncated PEM private keys and database rows your AI reads with PHP.
-* Fix: The Block Editor Queue page now stops contacting the site when your WordPress session expires or access is denied, and asks you to log in again, where it kept sending requests every few seconds.
-* Fix: On WordPress 7.2, a call whose input WordPress would refuse is sent back to your AI before it waits for your approval.
+* Tweak: More abilities from other plugins now count as read-only and run right away, without a rating or an approval: Novamira also recognizes the read-only mark of the MCP format.
+* Tweak: To lower the chance of exposing them by accident, Novamira hides the keys, passwords and API keys it recognizes in what your AI reads. It is on by default and is not a security boundary, and you can now turn it off in Novamira > AI Activity > Settings.
 * Fix: Sites with another plugin that bundles a different version of a library Novamira also uses now load normally, where pages previously stopped with a PHP error.
-* Fix: The check Novamira runs on your AI's PHP code now works when another plugin loads an older version of a library the check uses. On those sites every PHP call previously waited for your approval; now only the ones at or above your level do.
+* Fix: When another plugin loads an older version of a library used by Novamira's code check, PHP calls from your AI no longer all wait for your approval: only those at or above your level do.
+* Fix: Hiding secrets now also covers private keys that arrive cut short and database rows your AI reads with PHP.
+* Fix: The Block Editor Queue page now stops contacting the site when your WordPress session expires or access is denied, and asks you to log in again, where it previously kept sending requests every few seconds.
+* Fix: On WordPress 7.2, a call with input WordPress would refuse now goes back to your AI right away, where you could previously approve it and see it fail afterwards.
+* Minor Fixes
 
 v2.0.0 - 2026/11/25
 * New: Novamira is ready for production. Your AI asks you before the actions it rates as important, at the level you choose in Novamira > AI Activity (Ask more, Balanced or Ask less), and Novamira raises the rating of some actions it recognises in your AI's code.
