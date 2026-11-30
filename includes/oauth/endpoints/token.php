@@ -38,7 +38,7 @@ function handle(WP_REST_Request $req): WP_REST_Response
     // RFC 8707: refuse a token request that explicitly targets a resource this server does not
     // expose. An absent resource is fine — the issued token's audience is bound to ours regardless.
     $resource = (string) $req->get_param('resource');
-    if (!\Novamira\OAuth\resource_request_allowed($resource, \Novamira\OAuth\resource_identifier())) {
+    if (!\Novamira\OAuth\resource_request_names_this_site($resource)) {
         return new WP_REST_Response([
             'error' => 'invalid_target',
             'error_description' => 'The requested resource is not served here.',

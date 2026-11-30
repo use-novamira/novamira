@@ -36,7 +36,7 @@ function register(): void
  */
 function protected_resource_metadata_url(): string
 {
-    return home_url(PROTECTED_RESOURCE);
+    return \Novamira\OAuth\without_language_directory(home_url(PROTECTED_RESOURCE));
 }
 
 /**
@@ -193,7 +193,7 @@ function protected_resource_document(): array
 {
     return [
         'resource' => \Novamira\OAuth\resource_identifier(),
-        'authorization_servers' => [home_url()],
+        'authorization_servers' => [\Novamira\OAuth\issuer()],
         'bearer_methods_supported' => ['header'],
         'scopes_supported' => advertised_scopes(),
         'novamira' => \novamira_server_compatibility(),
@@ -214,7 +214,9 @@ function authorization_endpoint(string $login_url): string
         return admin_url('admin.php?page=novamira-oauth-authorize');
     }
 
-    return add_query_arg([FRONT_AUTHORIZE_QUERY_VAR => 'authorize'], home_url('/'));
+    return add_query_arg([
+        FRONT_AUTHORIZE_QUERY_VAR => 'authorize',
+    ], \Novamira\OAuth\without_language_directory(home_url('/')));
 }
 
 /**
@@ -222,13 +224,13 @@ function authorization_endpoint(string $login_url): string
  */
 function authorization_server_document(): array
 {
-    $base = rest_url('novamira/v1/oauth');
+    $base = \Novamira\OAuth\without_language_directory(rest_url('novamira/v1/oauth'));
 
     // The authorization endpoint runs in the wp-admin cookie context (see endpoints/authorize.php)
     // rather than under /wp-json, so it keeps working on sites where REST cookie authentication is
     // disabled. The remaining endpoints stay on REST.
     return [
-        'issuer' => home_url(),
+        'issuer' => \Novamira\OAuth\issuer(),
         'authorization_endpoint' => authorization_endpoint(wp_login_url()),
         'token_endpoint' => $base . '/token',
         'registration_endpoint' => $base . '/register',
@@ -306,7 +308,14 @@ function maybe_serve(): void
     if (!is_string($path)) {
         return;
     }
-    $document = document_for_path($path, discovery_paths(home_url(), \Novamira\OAuth\resource_identifier()));
+    $document = document_for_path($path, discovery_paths(
+        \Novamira\OAuth\issuer(),
+        \Novamira\OAuth\resource_identifier(),
+    ))
+    // Compatibility: on a multilingual site with languages in directories these documents were served under the
+    // language directory, /uk/.well-known/... A client that learned them there still finds them, with the same
+    // content as at the site's own paths. See \Novamira\OAuth\resource_identifier_of_request().
+    ?? document_for_path($path, discovery_paths(home_url(), \Novamira\OAuth\resource_identifier_of_request()));
     if ($document === 'protected_resource') {
         serve(protected_resource_document());
     }

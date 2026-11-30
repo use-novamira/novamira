@@ -547,7 +547,7 @@ function novamira_render_ai_client_chooser(): void
 {
     $name_placeholder = '__NOVAMIRA_MCP_NAME__';
     $oauth_configs = novamira_with_generic_fallback(novamira_build_oauth_configs(
-        rest_url('mcp/novamira-oauth'),
+        \Novamira\OAuth\resource_identifier(),
         $name_placeholder,
     ));
     $password_configs = novamira_with_generic_fallback(novamira_build_configs(
@@ -1809,7 +1809,7 @@ function novamira_render_connect_client_section(
     $rest_url = rest_url('mcp/novamira');
     // OAuth lives on its own MCP server so the canonical route above stays Application-Password-only
     // and untouched by the OAuth challenge. See novamira_register_oauth_mcp_server().
-    $oauth_rest_url = rest_url('mcp/novamira-oauth');
+    $oauth_rest_url = \Novamira\OAuth\resource_identifier();
     $username = wp_get_current_user()->user_login;
     $display_password = $new_password ?? $existing_password ?? 'YOUR-APP-PASSWORD';
     ?>

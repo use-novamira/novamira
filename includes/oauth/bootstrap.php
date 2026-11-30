@@ -39,6 +39,25 @@ const DEVICE_CODE_GRANT_TYPE = 'urn:ietf:params:oauth:grant-type:device_code';
  */
 function resource_identifier(): string
 {
+    return without_language_directory(resource_identifier_of_request());
+}
+
+/**
+ * The resource identifier as WordPress builds it for this request. A multilingual plugin that puts languages in
+ * directories adds the directory of the request's language to it: /uk/wp-json/mcp/novamira-oauth on a request
+ * under /uk/.
+ *
+ * Compatibility with connections made under a language directory. Until the identifier stopped changing with the
+ * language, this was the identifier itself. A connection set up with such an address still names it in three
+ * places, and all three keep working so that it does not have to be set up again:
+ *  - the audience of the tokens it holds (names_this_resource(), checked by the middleware);
+ *  - the `resource` it sends when it asks for a token (resource_request_names_this_site());
+ *  - the discovery paths it learned (Endpoints\Discovery\maybe_serve()).
+ * Only the address of the language the request arrives in is accepted, never another language's, and what is
+ * issued from now on carries resource_identifier().
+ */
+function resource_identifier_of_request(): string
+{
     // Core's get_rest_url() dereferences $wp_rewrite when its permalink-structure condition is
     // truthy. Plugins that resolve the current user before wp-settings.php creates $wp_rewrite
     // cause a null dereference there. Mirror core's own predicate (multisite blog option then
@@ -60,6 +79,69 @@ function resource_identifier(): string
     }
 
     return rest_url('mcp/novamira-oauth');
+}
+
+/**
+ * Whether a value names this site's resource: its identifier, or the address this request's language gives it,
+ * which tokens issued under a language directory carry as their audience (see resource_identifier_of_request()).
+ */
+function names_this_resource(string $value): bool
+{
+    return $value === resource_identifier() || $value === resource_identifier_of_request();
+}
+
+/**
+ * Whether a `resource` an authorization or token request carries is acceptable here: none, this site's identifier,
+ * or the address this request's language gives it, which a client connected under a language directory sends
+ * (see resource_identifier_of_request()).
+ */
+function resource_request_names_this_site(string $requested): bool
+{
+    return (
+        resource_request_allowed($requested, resource_identifier())
+        || resource_request_allowed($requested, resource_identifier_of_request())
+    );
+}
+
+/**
+ * The issuer of this authorization server: the site's home URL, the same in every language.
+ */
+function issuer(): string
+{
+    $home = home_url();
+    $plain = without_language_directory($home);
+
+    return $plain === $home ? $home : rtrim($plain, characters: '/');
+}
+
+/**
+ * A URL of this site without the language directory a multilingual plugin adds to the home URL, such as /en/ after
+ * the site's own path. OAuth has one issuer and one resource for the whole site, so its URLs must not change with
+ * the language of the request. On a site whose home URL carries no such directory the URL comes back as it is.
+ */
+function without_language_directory(string $url): string
+{
+    $home = rtrim(home_url(), characters: '/');
+    /** @var mixed $stored */
+    $stored = get_option('home');
+    if (!is_string($stored) || $stored === '') {
+        return $url;
+    }
+    $stored_path = rtrim((string) parse_url($stored, PHP_URL_PATH), characters: '/');
+    $home_path = rtrim((string) parse_url($home, PHP_URL_PATH), characters: '/');
+    if (
+        !str_starts_with($home_path, $stored_path . '/')
+        || !str_ends_with($home, $home_path)
+        || !str_starts_with($url, $home)
+    ) {
+        return $url;
+    }
+    $rest = substr($url, offset: strlen($home));
+    if ($rest !== '' && !in_array($rest[0], ['/', '?', '#'], strict: true)) {
+        return $url;
+    }
+
+    return substr($home, offset: 0, length: strlen($home) - strlen($home_path)) . $stored_path . $rest;
 }
 
 /**

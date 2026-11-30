@@ -89,7 +89,7 @@ function handle(WP_REST_Request $req): WP_REST_Response
     // RFC 8707, matching the token endpoint: a request that names a resource this server does not
     // expose is refused rather than silently answered with a token for a different audience.
     $resource = (string) $req->get_param('resource');
-    if (!\Novamira\OAuth\resource_request_allowed($resource, \Novamira\OAuth\resource_identifier())) {
+    if (!\Novamira\OAuth\resource_request_names_this_site($resource)) {
         return new WP_REST_Response([
             'error' => 'invalid_target',
             'error_description' => 'The requested resource is not served here.',

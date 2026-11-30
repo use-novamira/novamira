@@ -148,7 +148,9 @@ function validate_bearer_credential(string $auth, ?ResourceServer $server = null
     ));
 
     // RFC 8707: a token minted for another resource must never establish a WordPress identity.
-    if ($validated->getAttribute('oauth_client_id') !== \Novamira\OAuth\resource_identifier()) {
+    /** @var mixed $audience */
+    $audience = $validated->getAttribute('oauth_client_id');
+    if (!is_string($audience) || !\Novamira\OAuth\names_this_resource($audience)) {
         throw OAuthServerException::accessDenied('Token audience does not match this resource.');
     }
 
@@ -414,12 +416,11 @@ function is_novamira_bearer_credential(string $auth): bool
         $audience = $payload['aud'][0];
     }
 
-    return (
-        $header !== null
-        && $payload !== null
-        && $signature !== null
-        && $audience === \Novamira\OAuth\resource_identifier()
-    );
+    return $header !== null
+    && $payload !== null
+    && $signature !== null
+    && $audience !== null
+    && \Novamira\OAuth\names_this_resource($audience);
 }
 
 /** @return array<array-key, mixed>|null */

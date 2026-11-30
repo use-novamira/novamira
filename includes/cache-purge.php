@@ -86,7 +86,7 @@ function purge_discovery_urls(): void
  */
 function discovery_urls(): array
 {
-    $probes = Discovery\discovery_probes(home_url(), \Novamira\OAuth\resource_identifier());
+    $probes = Discovery\discovery_probes(\Novamira\OAuth\issuer(), \Novamira\OAuth\resource_identifier());
 
     $urls = array_column($probes, column_key: 'url');
     // The handler also accepts one trailing slash. Page caches may store it separately.
@@ -373,7 +373,7 @@ function maybe_mark_uncacheable(): void
 
 function is_discovery_path(string $path): bool
 {
-    $paths = Discovery\discovery_paths(home_url(), \Novamira\OAuth\resource_identifier());
+    $paths = Discovery\discovery_paths(\Novamira\OAuth\issuer(), \Novamira\OAuth\resource_identifier());
 
     return Discovery\document_for_path($path, $paths) !== null;
 }

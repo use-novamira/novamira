@@ -118,6 +118,11 @@ namespace Novamira\OAuth {
     {
         return \home_url('/wp-json/mcp/novamira-oauth');
     }
+
+    function issuer(): string
+    {
+        return \home_url();
+    }
 }
 
 namespace Novamira\CachePurge {

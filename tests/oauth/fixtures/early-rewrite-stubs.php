@@ -70,6 +70,11 @@ namespace {
 
 namespace Novamira\OAuth {
     if (!function_exists('Novamira\\OAuth\\rest_url')) {
+        function home_url(string $path = ''): string
+        {
+            return rtrim((string) ($GLOBALS['novamira_test_home'] ?? 'https://example.test'), '/') . $path;
+        }
+
         /**
          * Namespaced rest_url() that delegates to the global \rest_url() by default, keeping
          * pre-existing tests on their constant stub. When a test sets

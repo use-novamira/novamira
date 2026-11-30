@@ -99,7 +99,7 @@ function handle(): void
     }
 
     $resource = get_param('resource');
-    if (!\Novamira\OAuth\resource_request_allowed($resource, \Novamira\OAuth\resource_identifier())) {
+    if (!\Novamira\OAuth\resource_request_names_this_site($resource)) {
         wp_die(
             esc_html__('The requested resource is not served by this authorization server.', domain: 'novamira'),
             title: '',

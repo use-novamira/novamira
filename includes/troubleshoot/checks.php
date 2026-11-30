@@ -629,7 +629,10 @@ function check_discovery(array &$headers, string $root = ABSPATH): array
     // are absolute (origin + path), never home_url($path), so a subdirectory is not prepended twice.
     // The advertised protected-resource URL is required; the authorization-server document is
     // reachable through several interchangeable forms, so its group only fails when they all do.
-    $probes = \Novamira\OAuth\Endpoints\Discovery\discovery_probes(home_url(), \Novamira\OAuth\resource_identifier());
+    $probes = \Novamira\OAuth\Endpoints\Discovery\discovery_probes(
+        \Novamira\OAuth\issuer(),
+        \Novamira\OAuth\resource_identifier(),
+    );
 
     // group => whether any member answered; group => a failure to report if none did.
     $group_satisfied = [];
