@@ -1461,11 +1461,12 @@ function claim_key(string $key, string $id, string $caller): bool|array
         }
         // The previous request is over or gone: take the key over only if nobody else did meanwhile.
         $update = $wpdb->prepare(
-            'UPDATE %i SET option_value = %s WHERE option_name = %s AND BINARY option_value = %s',
+            'UPDATE %i SET option_value = %s WHERE option_name = %s AND BINARY option_value = BINARY CONVERT(%s USING %i)',
             $wpdb->options,
             $value,
             $key,
             $current,
+            row_charset(),
         );
         if (is_string($update) && $wpdb->query($update) === 1) {
             return true;
@@ -1541,10 +1542,11 @@ function release_key(string $key, string $id): void
 {
     $wpdb = database();
     $delete = $wpdb->prepare(
-        'DELETE FROM %i WHERE option_name = %s AND BINARY option_value = %s',
+        'DELETE FROM %i WHERE option_name = %s AND BINARY option_value = BINARY CONVERT(%s USING %i)',
         $wpdb->options,
         $key,
         $id,
+        row_charset(),
     );
     if (is_string($delete)) {
         $wpdb->query($delete);
@@ -1618,11 +1620,12 @@ function transition(array $old, array $new): bool
     }
     $wpdb = database();
     $query = $wpdb->prepare(
-        'UPDATE %i SET option_value = %s WHERE option_name = %s AND BINARY option_value = %s',
+        'UPDATE %i SET option_value = %s WHERE option_name = %s AND BINARY option_value = BINARY CONVERT(%s USING %i)',
         $wpdb->options,
         maybe_serialize($new),
         REQUEST_PREFIX . $old['id'],
         maybe_serialize($old),
+        row_charset(),
     );
     if (!is_string($query)) {
         return false;

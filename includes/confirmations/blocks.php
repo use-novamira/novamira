@@ -145,16 +145,30 @@ function insert_row(string $name, string $value): bool
     return is_string($insert) && $wpdb->query($insert) === 1;
 }
 
+/**
+ * The character set of the column the approval rows are stored in. A value compared byte for byte with a row is
+ * converted to it first: a connection in another one, as with an old DB_CHARSET, sends an accented character as other
+ * bytes than the column stores. "binary" leaves the value as it was sent.
+ */
+function row_charset(): string
+{
+    $wpdb = database();
+    /** @var mixed $charset */
+    $charset = $wpdb->get_col_charset($wpdb->options, 'option_value');
+    return is_string($charset) && preg_match('/^[a-z0-9_]+$/i', $charset) === 1 ? $charset : 'binary';
+}
+
 /** Change a row only while it still holds the value this request read. */
 function swap_row(string $name, string $from, string $to): bool
 {
     $wpdb = database();
     $update = $wpdb->prepare(
-        'UPDATE %i SET option_value = %s WHERE option_name = %s AND BINARY option_value = %s',
+        'UPDATE %i SET option_value = %s WHERE option_name = %s AND BINARY option_value = BINARY CONVERT(%s USING %i)',
         $wpdb->options,
         $to,
         $name,
         $from,
+        row_charset(),
     );
     return is_string($update) && $wpdb->query($update) === 1;
 }

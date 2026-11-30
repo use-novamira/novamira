@@ -3,6 +3,7 @@ Unreleased
 * Tweak: To lower the chance of exposing them by accident, Novamira hides the keys, passwords and API keys it recognizes in what your AI reads. It is on by default and is not a security boundary, and you can now turn it off in Novamira > AI Activity > Settings.
 * Fix: Sites with another plugin that bundles a different version of a library Novamira also uses now load normally, where pages previously stopped with a PHP error.
 * Fix: When another plugin loads an older version of a library used by Novamira's code check, PHP calls from your AI no longer all wait for your approval: only those at or above your level do.
+* Fix: On sites whose database connection uses a different character set than their tables, requests with accented or other non-ASCII characters can now be approved or rejected, where both buttons previously answered that another tab had updated the request.
 * Fix: Hiding secrets now also covers private keys that arrive cut short and database rows your AI reads with PHP.
 * Fix: The Block Editor Queue page now stops contacting the site when your WordPress session expires or access is denied, and asks you to log in again, where it previously kept sending requests every few seconds.
 * Fix: On WordPress 7.2, a call with input WordPress would refuse now goes back to your AI right away, where you could previously approve it and see it fail afterwards.

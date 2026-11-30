@@ -49,6 +49,7 @@ class wpdb
     public string $options = 'wp_options';
     public string $posts = 'wp_posts';
     private array $queries = [];
+    public function get_col_charset(string $table, string $column): string { return 'utf8mb4'; }
     public function prepare(string $query, mixed ...$args): string
     {
         $id = (string) count($this->queries);
