@@ -46,11 +46,21 @@ function wp_cli_string_args(array $parameters): ?array
 /**
  * Why a command must not run, or an empty string. The ability asks this too, so it holds in every mode.
  *
+ * Commands that run PHP are forbidden so that PHP goes through execute-php and its check. An administrator who skips
+ * approvals has turned that check off, so there they run: what they do is recorded as any WP-CLI command is, without
+ * the previous values, and the other forbidden commands stay forbidden.
+ *
  * @param list<string> $args
  */
 function wp_cli_forbidden(array $args): string
 {
-    $forbidden = array_filter(wp_cli_rules($args), static fn(string $rule): bool => str_starts_with($rule, 'forbid:'));
+    $skipped = settings()['skip_approvals'];
+    $forbidden = array_filter(
+        wp_cli_rules($args),
+        static fn(string $rule): bool => (
+            str_starts_with($rule, 'forbid:') && !($skipped && $rule === 'forbid:wp_cli_runs_php')
+        ),
+    );
     return $forbidden === [] ? '' : refusal_text(array_values($forbidden));
 }
 
@@ -70,16 +80,14 @@ function wp_cli_rules(array $args): array
         $positional[] = $arg;
     }
     $positional = wp_cli_command_words($positional);
-    // --exec and --require load PHP before any command.
-    if (array_intersect($flags, ['exec', 'require']) !== []) {
-        return ['forbid:wp_cli_runs_php'];
-    }
     $command = strtolower($positional[0] ?? '');
     $subcommand = strtolower($positional[1] ?? '');
     if (wp_cli_changes_novamira_setting($command, $subcommand, $positional)) {
         return ['forbid:wp_cli_novamira_settings'];
     }
     return [
+        // --exec and --require load PHP before any command. The command itself is still judged.
+        ...(array_intersect($flags, ['exec', 'require']) !== [] ? ['forbid:wp_cli_runs_php'] : []),
         ...wp_cli_command_rules($positional, $flags, $args),
         ...wp_cli_access_rules($command, $subcommand, $positional, $flags),
     ];

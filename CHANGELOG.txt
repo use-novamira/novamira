@@ -1,6 +1,7 @@
 Unreleased
 * Tweak: More abilities from other plugins now count as read-only and run right away, without a rating or an approval: Novamira also recognizes the read-only mark of the MCP format.
 * Tweak: To lower the chance of exposing them by accident, Novamira hides the keys, passwords and API keys it recognizes in what your AI reads. It is on by default and is not a security boundary, and you can now turn it off in Novamira > AI Activity > Settings.
+* Tweak: With Skip approvals on, your AI can run PHP through WP-CLI again (wp eval, wp eval-file, wp shell, --exec and --require), for example for long jobs in the background. With approvals on these commands stay refused, because that PHP would not go through Novamira's code check.
 * Fix: Sites with another plugin that bundles a different version of a library Novamira also uses now load normally, where pages previously stopped with a PHP error.
 * Fix: When another plugin loads an older version of a library used by Novamira's code check, PHP calls from your AI no longer all wait for your approval: only those at or above your level do.
 * Fix: On sites whose database connection uses a different character set than their tables, requests with accented or other non-ASCII characters can now be approved or rejected, where both buttons previously answered that another tab had updated the request.

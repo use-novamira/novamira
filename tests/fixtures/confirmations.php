@@ -1626,10 +1626,30 @@ $out['skip_tool_has_no_review'] = !array_key_exists('review', array_column($hand
 $out['skip_rest_no_review'] = C\gate_rest_run('novamira/execute-php', ['code' => 'echo 1;'], null);
 $out['skip_always_asks_no_more'] = C\gate_rest_run('novamira/create-admin-access-link', [], null);
 $out['skip_keeps_threshold'] = C\settings()['cutoff'];
+$skip_cli = [
+    'eval' => ['eval', 'echo 1;'],
+    'eval_file' => ['eval-file', 'job.php'],
+    'shell' => ['shell'],
+    'exec' => ['--exec=echo 1;', 'plugin', 'list'],
+    'require' => ['--require=job.php', 'plugin', 'list'],
+    'alias_eval' => ['@prod', 'eval', 'echo 1;'],
+    'package' => ['package', 'install', 'x/y'],
+    'db_drop' => ['db', 'drop', '--yes'],
+    'exec_db_drop' => ['--exec=echo 1;', 'db', 'drop', '--yes'],
+    'require_history' => ['--require=job.php', 'db', 'query', 'DELETE FROM wp_novamira_journal'],
+    'eval_novamira_setting' => ['--exec=echo 1;', 'option', 'update', 'novamira_confirmation_settings', 'x'],
+];
+foreach ($skip_cli as $case => $args) {
+    $out['skip_wp_cli_refused'][$case] = C\wp_cli_forbidden($args) !== '';
+}
 C\save_settings(new WP_REST_Request(['cutoff' => 8]));
 $out['skip_stays_when_not_sent'] = C\settings()['skip_approvals'];
 C\save_settings(new WP_REST_Request(['cutoff' => 8, 'skip_approvals' => false]));
 $out['skip_off_asks_again'] = call($handler)['isError'] ?? false;
+foreach ($skip_cli as $case => $args) {
+    $out['approvals_on_wp_cli_refused'][$case] = C\wp_cli_forbidden($args) !== '';
+}
+$out['wp_cli_php_refusal_text'] = C\wp_cli_forbidden(['eval', 'echo 1;']);
 
 // The AI Activity page: what waits for a person, and where the link goes.
 close_open_requests();

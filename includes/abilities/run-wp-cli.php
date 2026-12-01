@@ -52,7 +52,7 @@ function novamira_register_run_wp_cli_ability(): void
     wp_register_ability('novamira/run-wp-cli', [
         'label' => __('Run WP-CLI Command', domain: 'novamira'),
         'description' => __(
-            'Runs a WP-CLI command on the server. Can be run synchronously (default) or asynchronously in the background. Commands that run PHP (eval, eval-file, shell, --exec, --require) are refused: use novamira/execute-php. Also refused: package, db drop, db reset, db clean, search-replace with --all-tables, --all-tables-with-prefix or a wildcard in its tables, and SQL or tables naming the AI change history.',
+            'Runs a WP-CLI command on the server. Can be run synchronously (default) or asynchronously in the background. Commands that run PHP (eval, eval-file, shell, --exec, --require) are refused while approvals are on: use novamira/execute-php, or for a longer job a WP-CLI command written in a sandbox file. Always refused: package, db drop, db reset, db clean, search-replace with --all-tables, --all-tables-with-prefix or a wildcard in its tables, and SQL or tables naming the AI change history.',
             domain: 'novamira',
         ),
         'category' => 'code-execution',

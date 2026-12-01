@@ -1135,6 +1135,14 @@ function refusal_text(array $rules): string
             . 'no approval changes this. Write that code directly in this call instead. Nothing has executed.'
         );
     }
+    if ($rules === ['forbid:wp_cli_runs_php']) {
+        return (
+            'Novamira refuses WP-CLI commands that run PHP (eval, eval-file, shell, --exec, --require) while approvals are '
+            . 'on, and no approval changes this. For PHP that finishes within its time limit use novamira/execute-php. '
+            . 'For a longer job, write it in a sandbox file as a WP-CLI command and start that command with '
+            . 'novamira/run-wp-cli. Nothing has executed.'
+        );
+    }
     if (str_starts_with($rules[0] ?? '', 'forbid:')) {
         return (
             'Novamira refuses this WP-CLI command ('

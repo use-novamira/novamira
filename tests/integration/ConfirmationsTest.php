@@ -106,6 +106,33 @@ final class ConfirmationsTest extends TestCase
         self::assertFalse($r['default']['skip_approvals']);
     }
 
+    public function testWpCliRunsPhpOnlyWhileApprovalsAreSkipped(): void
+    {
+        $r = self::$result;
+        self::assertSame(
+            [
+                'eval' => false,
+                'eval_file' => false,
+                'shell' => false,
+                'exec' => false,
+                'require' => false,
+                'alias_eval' => false,
+                'package' => true,
+                'db_drop' => true,
+                'exec_db_drop' => true,
+                'require_history' => true,
+                'eval_novamira_setting' => true,
+            ],
+            $r['skip_wp_cli_refused'],
+        );
+        self::assertSame([], array_keys(array_filter(
+            $r['approvals_on_wp_cli_refused'],
+            static fn(bool $refused): bool => !$refused,
+        )));
+        self::assertStringContainsString('while approvals are on', $r['wp_cli_php_refusal_text']);
+        self::assertStringContainsString('Nothing has executed.', $r['wp_cli_php_refusal_text']);
+    }
+
     public function testTheActivityPageCountsWhatWaitsAndOpensTheRightTab(): void
     {
         $r = self::$result;
