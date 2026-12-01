@@ -572,26 +572,27 @@ function novamira_path_requires_php_sandbox(string $resolved): bool
         return true;
     }
 
-    return in_array(
-        $filename,
-        [
-            '.htaccess',
-            '.php.ini',
-            '.user.ini',
-            'php.ini',
-            'web.config',
-        ],
-        strict: true,
-    );
+    return in_array($filename, NOVAMIRA_SERVER_CONFIGURATION_FILES, strict: true);
 }
+
+/** Server configuration files. */
+const NOVAMIRA_SERVER_CONFIGURATION_FILES = ['.htaccess', '.php.ini', '.user.ini', 'php.ini', 'web.config'];
 
 /**
  * Enforce the sandbox boundary for files that can affect PHP execution.
  *
- * Returning true for ordinary non-PHP files is intentional.
+ * Server configuration files are left to a person. Returning true for ordinary non-PHP files is intentional.
  */
 function novamira_check_php_execution_sandbox(string $resolved): bool|WP_Error
 {
+    if (in_array(strtolower(basename($resolved)), NOVAMIRA_SERVER_CONFIGURATION_FILES, strict: true)) {
+        return new WP_Error(
+            'server_configuration_file',
+            sprintf('Novamira does not write server configuration files (%s). A person changes them on the server. '
+            . 'Nothing was saved.', implode(', ', NOVAMIRA_SERVER_CONFIGURATION_FILES)),
+            ['status' => 403],
+        );
+    }
     if (!novamira_path_requires_php_sandbox($resolved)) {
         return true;
     }

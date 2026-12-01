@@ -126,6 +126,25 @@ final class FileAbilityHttpStatusesTest extends TestCase
         }
     }
 
+    public function testServerConfigurationFilesAreRefusedEverywhere(): void
+    {
+        $refused = ['code' => 'server_configuration_file', 'status' => 403];
+        self::assertSame(
+            [
+                '.htaccess' => $refused,
+                'web.config' => $refused,
+                '.user.ini' => $refused,
+                'php.ini' => $refused,
+                '.php.ini' => $refused,
+                'WEB.CONFIG' => $refused,
+                'sub/.htaccess' => $refused,
+            ],
+            self::results()['server_file_in_sandbox'],
+        );
+        self::assertSame($refused, self::results()['server_file_outside_sandbox']);
+        self::assertSame([true, true, true, true], self::results()['ordinary_files_allowed']);
+    }
+
     public function testPhpLikeExtensionsStayInTheSandbox(): void
     {
         self::assertSame([true, true, true, true, true, false, false, false], self::results()['php_like_extensions']);
@@ -326,6 +345,18 @@ final class FileAbilityHttpStatusesTest extends TestCase
             if ($canonical_sandbox === false) {
                 throw new RuntimeException('Could not resolve the test sandbox.');
             }
+            foreach (['.htaccess', 'web.config', '.user.ini', 'php.ini', '.php.ini', 'WEB.CONFIG', 'sub/.htaccess'] as $name) {
+                $results['server_file_in_sandbox'][$name] = error_result(novamira_check_php_execution_sandbox(
+                    $canonical_sandbox . '/' . $name,
+                ));
+            }
+            $results['server_file_outside_sandbox'] = error_result(novamira_check_php_execution_sandbox(
+                $fixture . '/.htaccess',
+            ));
+            $results['ordinary_files_allowed'] = array_map(
+                static fn(string $name): bool => novamira_check_php_execution_sandbox($canonical_sandbox . '/' . $name) === true,
+                ['style.css', 'htaccess.txt', 'user.ini.md', 'feature.php'],
+            );
             $results['unresolved_inside_sandbox_allowed'] = novamira_validate_sandbox_path(
                 $canonical_sandbox . '/missing.php',
             ) === true;
