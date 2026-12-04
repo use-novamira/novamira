@@ -781,13 +781,11 @@ function novamira_render_sandbox_row(string $sandbox_dir, string $file, string $
     <div
         class="<?php echo esc_attr(implode(' ', $row_classes)); ?>"
         tabindex="0"
-        aria-label="<?php echo
-            esc_attr(sprintf(
-                /* translators: %s: sandbox file name */
-                __('Sandbox file %s', domain: 'novamira'),
-                $display_name,
-            ))
-        ; ?>"
+        aria-label="<?php echo esc_attr(sprintf(
+            /* translators: %s: sandbox file name */
+            __('Sandbox file %s', domain: 'novamira'),
+            $display_name,
+        )); ?>"
     >
         <div class="novamira-sandbox-main">
             <span class="slug"><?php echo esc_html($display_name); ?></span>
@@ -807,9 +805,10 @@ function novamira_render_sandbox_row(string $sandbox_dir, string $file, string $
             <a
                 href="<?php echo esc_url($delete_url); ?>"
                 class="action-btn action-btn--danger"
-                onclick="return confirm('<?php echo
-                    esc_js(__('Are you sure you want to delete this file?', domain: 'novamira'))
-                ; ?>');"
+                onclick="return confirm('<?php echo esc_js(__(
+                    'Are you sure you want to delete this file?',
+                    domain: 'novamira',
+                )); ?>');"
             ><?php esc_html_e('Delete', domain: 'novamira'); ?></a>
         </div>
     </div>
@@ -845,15 +844,12 @@ function novamira_render_sandbox_state_action(string $file, string $file_status,
     <a
         href="<?php echo esc_url($toggle_url); ?>"
         class="action-btn"
-        <?php if (!$is_disabled): ?>onclick="return confirm('<?php echo
-            esc_js(__(
-                'Disable this sandbox file? If the site depends on it, functionality may stop working or the site may encounter a fatal error.',
-                domain: 'novamira',
-            ))
-        ; ?>');"<?php endif; ?>
+        <?php if (!$is_disabled): ?>onclick="return confirm('<?php echo esc_js(__(
+            'Disable this sandbox file? If the site depends on it, functionality may stop working or the site may encounter a fatal error.',
+            domain: 'novamira',
+        )); ?>');"<?php endif; ?>
     ><?php echo
-        $is_disabled ? esc_html__('Enable', domain: 'novamira') : esc_html__('Disable', domain: 'novamira')
-    ; ?></a>
+        $is_disabled ? esc_html__('Enable', domain: 'novamira') : esc_html__('Disable', domain: 'novamira'); ?></a>
     <?php
 }
 
@@ -998,9 +994,9 @@ function novamira_render_ability_header_status_meta(array $abilities): void
         $enabled++;
     }
     ?>
-    <span class="count"><?php echo
-        esc_html($enabled === $total ? (string) $total : $enabled . ' / ' . $total)
-    ; ?></span>
+    <span class="count"><?php echo esc_html(
+        $enabled === $total ? (string) $total : $enabled . ' / ' . $total,
+    ); ?></span>
     <?php if ($enabled === 0 && $total > 0): ?>
         <span class="pill status is-disabled novamira-hub-alloff"><?php
 
@@ -1245,9 +1241,9 @@ function novamira_render_ability_group_action(string $label, array $rows, string
     <div class="novamira-hub-group-actions novamira-list-actions novamira-list-progressive-actions">
         <form
             method="post"
-            <?php if ($group_action === 'disable'): ?>onsubmit="return confirm('<?php echo
-                esc_js($confirmation)
-            ; ?>');"<?php endif; ?>
+            <?php if ($group_action === 'disable'): ?>onsubmit="return confirm('<?php echo esc_js(
+                $confirmation,
+            ); ?>');"<?php endif; ?>
         >
             <?php wp_nonce_field('novamira_ability_hub_action'); ?>
             <input type="hidden" name="novamira_ability_hub_action" value="set_group" />
@@ -1384,9 +1380,9 @@ function novamira_render_ability_hub_main(array $ability, ?string $managementLab
     if ($ability['description'] === '') {
         ?>
         <div class="novamira-hub-main novamira-hub-main--plain">
-            <span class="slug" title="<?php echo esc_attr($ability['name']); ?>"><?php echo
-                esc_html(novamira_ability_display_slug($ability['name']))
-            ; ?></span>
+            <span class="slug" title="<?php echo esc_attr(
+                $ability['name'],
+            ); ?>"><?php echo esc_html(novamira_ability_display_slug($ability['name'])); ?></span>
             <?php novamira_render_ability_inline_state($ability, $managementLabel); ?>
         </div>
         <?php
@@ -1396,9 +1392,9 @@ function novamira_render_ability_hub_main(array $ability, ?string $managementLab
     ?>
     <details class="novamira-hub-main">
         <summary class="novamira-hub-summary">
-            <span class="slug" title="<?php echo esc_attr($ability['name']); ?>"><?php echo
-                esc_html(novamira_ability_display_slug($ability['name']))
-            ; ?></span>
+            <span class="slug" title="<?php echo esc_attr(
+                $ability['name'],
+            ); ?>"><?php echo esc_html(novamira_ability_display_slug($ability['name'])); ?></span>
             <?php if ($ability['status'] === __('Unavailable', domain: 'novamira')): ?>
                 <span class="desc"><?php echo esc_html($ability['description']); ?></span>
             <?php endif; ?>
@@ -1473,17 +1469,17 @@ function novamira_render_ability_choice_action(string $ability_name, array $choi
         <?php wp_nonce_field('novamira_ability_hub_action'); ?>
         <input type="hidden" name="novamira_ability_hub_action" value="set_choice" />
         <input type="hidden" name="ability_name" value="<?php echo esc_attr($ability_name); ?>" />
-        <label class="novamira-hub-choice-label" for="<?php echo
-            esc_attr('novamira-choice-' . $ability_name)
-        ; ?>"><?php esc_html_e('Approval:', domain: 'novamira'); ?></label>
+        <label class="novamira-hub-choice-label" for="<?php echo esc_attr('novamira-choice-'
+        . $ability_name); ?>"><?php esc_html_e('Approval:', domain: 'novamira'); ?></label>
         <select name="choice" id="<?php echo esc_attr('novamira-choice-' . $ability_name); ?>" title="<?php esc_attr_e(
             'Ask when needed: your AI rates each action, and the ones that need a look wait for you, as set in AI Activity.',
             domain: 'novamira',
         ); ?>">
             <?php foreach ($choices as $choice) { ?>
-                <option value="<?php echo esc_attr($choice); ?>" <?php selected($current, $choice); ?>><?php echo
-                    esc_html($labels[$choice])
-                ; ?></option>
+                <option value="<?php echo esc_attr($choice); ?>" <?php selected(
+                    $current,
+                    $choice,
+                ); ?>><?php echo esc_html($labels[$choice]); ?></option>
             <?php } ?>
         </select>
         <noscript><button type="submit" class="action-btn"><?php esc_html_e(
@@ -1504,9 +1500,9 @@ function novamira_render_ability_disable_action(array $ability): void
         <input type="hidden" name="novamira_ability_hub_action" value="toggle_disabled" />
         <input type="hidden" name="ability_name" value="<?php echo esc_attr($ability['name']); ?>" />
         <button type="submit" class="action-btn">
-            <?php echo
-                esc_html($ability['disabled'] ? __('Enable', domain: 'novamira') : __('Disable', domain: 'novamira'))
-            ; ?>
+            <?php echo esc_html(
+                $ability['disabled'] ? __('Enable', domain: 'novamira') : __('Disable', domain: 'novamira'),
+            ); ?>
         </button>
     </form>
     <?php }

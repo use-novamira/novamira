@@ -133,17 +133,16 @@ function render_presentation(): void
                 'Ghost Mode needs a newer version of Novamira Pro. Update Novamira Pro to turn it on.',
                 domain: 'novamira',
             ); ?></p>
-            <a href="<?php echo
-                esc_url(admin_url('update-core.php'))
-            ; ?>" class="button button-primary"><?php esc_html_e('Go to Updates', domain: 'novamira'); ?></a>
+            <a href="<?php echo esc_url(admin_url(
+                'update-core.php',
+            )); ?>" class="button button-primary"><?php esc_html_e('Go to Updates', domain: 'novamira'); ?></a>
         </div>
         <?php return;
     endif; ?>
     <div class="novamira-gm-card novamira-gm-pro">
         <p><?php esc_html_e('Ghost Mode is part of Novamira Pro.', domain: 'novamira'); ?></p>
-        <a href="<?php echo
-            esc_url(NOVAMIRA_PRO_URL . '?utm_source=plugin&utm_medium=ghost_mode')
-        ; ?>" target="_blank" rel="noopener" class="button button-primary"><?php esc_html_e(
+        <a href="<?php echo esc_url(NOVAMIRA_PRO_URL
+        . '?utm_source=plugin&utm_medium=ghost_mode'); ?>" target="_blank" rel="noopener" class="button button-primary"><?php esc_html_e(
             'Get Novamira Pro',
             domain: 'novamira',
         ); ?></a>
@@ -186,8 +185,9 @@ function render_status(array $status): void
         <div class="novamira-gm-status-head">
             <h2><?php esc_html_e('Status', domain: 'novamira'); ?></h2>
             <span class="novamira-gm-pill <?php echo $alert ? 'is-alert' : 'is-on'; ?>"><?php echo
-                $alert ? esc_html__('Needs attention', domain: 'novamira') : esc_html__('On', domain: 'novamira')
-            ; ?></span>
+                $alert
+                    ? esc_html__('Needs attention', domain: 'novamira')
+                    : esc_html__('On', domain: 'novamira'); ?></span>
         </div>
         <?php if ($status['state'] !== 'unreadable'): ?>
             <p class="novamira-gm-label"><?php esc_html_e('Visible to', domain: 'novamira'); ?></p>
@@ -201,8 +201,7 @@ function render_status(array $status): void
         <p><?php echo
             \novamira_pro_is_active()
                 ? esc_html__('Update Novamira Pro to change who sees Novamira.', domain: 'novamira')
-                : esc_html__('To change who sees Novamira, activate Novamira Pro.', domain: 'novamira')
-        ; ?></p>
+                : esc_html__('To change who sees Novamira, activate Novamira Pro.', domain: 'novamira'); ?></p>
     </div>
     <?php render_limits(); ?>
     <div class="novamira-gm-card novamira-gm-off">
@@ -232,17 +231,15 @@ function render_status_details(array $status): void
         ); ?></p>
     <?php endif; ?>
     <?php if ($ignored > 0): ?>
-        <p class="novamira-gm-warning"><?php echo
-            esc_html(sprintf(
-                _n(
-                    single: '%d entry in the list is not an administrator who can manage Novamira and is ignored.',
-                    plural: '%d entries in the list are not administrators who can manage Novamira and are ignored.',
-                    number: $ignored,
-                    domain: 'novamira',
-                ),
-                $ignored,
-            ))
-        ; ?></p>
+        <p class="novamira-gm-warning"><?php echo esc_html(sprintf(
+            _n(
+                single: '%d entry in the list is not an administrator who can manage Novamira and is ignored.',
+                plural: '%d entries in the list are not administrators who can manage Novamira and are ignored.',
+                number: $ignored,
+                domain: 'novamira',
+            ),
+            $ignored,
+        )); ?></p>
     <?php endif; ?>
     <?php if ($status['bypass']): ?>
         <p class="novamira-gm-warning"><?php esc_html_e(

@@ -22,8 +22,7 @@ add_action('admin_head', static function (): void {
     echo
         '<style>#adminmenu .nm-waiting-badge{display:inline-block;box-sizing:border-box;min-width:18px;height:18px;'
             . 'margin:1px 0 -1px 4px;padding:0 5px;border:1px solid currentColor;border-radius:9px;background:transparent;'
-            . 'color:inherit;font-size:11px;font-weight:600;line-height:16px;text-align:center;vertical-align:top}</style>'
-    ;
+            . 'color:inherit;font-size:11px;font-weight:600;line-height:16px;text-align:center;vertical-align:top}</style>';
 });
 
 add_action(
@@ -111,13 +110,12 @@ function render_tabs(string $active): void
             $flag = $tab === 'sandbox' && safe_mode_on() ? __('Safe mode', domain: 'novamira') : '';
             ?>
             <a class="nav-tab <?php echo $tab === $active ? 'nav-tab-active' : ''; ?>" <?php echo
-                $tab === $active ? 'aria-current="page"' : ''
-            ; ?> href="<?php echo esc_url(dashboard_url() . '&tab=' . $tab); ?>"><?php echo
-                esc_html($labels[$tab])
-            ; ?><?php if ($flag !== '') { ?>
-                <span style="margin-left:6px;padding:1px 6px;border-radius:9px;background:#d63638;color:#fff;font-size:11px;"><?php echo
-                    esc_html($flag)
-                ; ?></span><?php } ?></a>
+                $tab === $active ? 'aria-current="page"' : ''; ?> href="<?php echo esc_url(
+                    dashboard_url() . '&tab=' . $tab,
+                ); ?>"><?php echo esc_html($labels[$tab]); ?><?php if ($flag !== '') { ?>
+                <span style="margin-left:6px;padding:1px 6px;border-radius:9px;background:#d63638;color:#fff;font-size:11px;"><?php echo esc_html(
+                    $flag,
+                ); ?></span><?php } ?></a>
         <?php
         } ?>
     </nav>
@@ -856,8 +854,10 @@ function render_page(): void
     <div class="wrap" id="novamira-confirmations">
         <h1><?php esc_html_e('AI Activity', domain: 'novamira'); ?></h1>
         <div id="novamira-approvals-skipped" class="nm-warn" <?php echo
-            settings()['skip_approvals'] ? '' : 'hidden'
-        ; ?>><?php esc_html_e('Actions run without approval: approvals are skipped.', domain: 'novamira'); ?></div>
+            settings()['skip_approvals'] ? '' : 'hidden'; ?>><?php esc_html_e(
+                'Actions run without approval: approvals are skipped.',
+                domain: 'novamira',
+            ); ?></div>
         <?php if (!analysis_available()) { ?>
             <div class="nm-warn"><?php esc_html_e(
                 'Code cannot be checked on this site: another plugin loads an incompatible version of the PHP parser Novamira uses. Every call that runs PHP waits for your approval until that is fixed.',
@@ -929,29 +929,27 @@ function render_settings_tab(): void
                     'Actions of this site your AI should ask you about.',
                     domain: 'novamira',
                 ); ?></p>
-                <textarea id="novamira-approval-instructions" name="instructions" rows="4" class="large-text" maxlength="<?php echo
-                    esc_attr((string) INSTRUCTIONS_MAX)
-                ; ?>" placeholder="<?php esc_attr_e(
+                <textarea id="novamira-approval-instructions" name="instructions" rows="4" class="large-text" maxlength="<?php echo esc_attr(
+                    (string) INSTRUCTIONS_MAX,
+                ); ?>" placeholder="<?php esc_attr_e(
                     'Cancelling an event, since it emails the attendees, and editing product prices.',
                     domain: 'novamira',
                 ); ?>"><?php echo esc_textarea(approval_instructions()); ?></textarea>
-                <p class="description"><?php echo
-                    wp_kses(
-                        sprintf(
-                            /* translators: %s: link to the Abilities Hub. */
-                            __(
-                                'Your AI reads this list with the scale and asks before these actions, however it does them. To make an ability ask every time, choose Always ask in the %s.',
-                                domain: 'novamira',
-                            ),
-                            '<a href="'
-                            . esc_url(admin_url('admin.php?page=novamira-abilities'))
-                            . '">'
-                            . esc_html__('Abilities Hub', domain: 'novamira')
-                            . '</a>',
+                <p class="description"><?php echo wp_kses(
+                    sprintf(
+                        /* translators: %s: link to the Abilities Hub. */
+                        __(
+                            'Your AI reads this list with the scale and asks before these actions, however it does them. To make an ability ask every time, choose Always ask in the %s.',
+                            domain: 'novamira',
                         ),
-                        ['a' => ['href' => []]],
-                    )
-                ; ?></p>
+                        '<a href="'
+                        . esc_url(admin_url('admin.php?page=novamira-abilities'))
+                        . '">'
+                        . esc_html__('Abilities Hub', domain: 'novamira')
+                        . '</a>',
+                    ),
+                    ['a' => ['href' => []]],
+                ); ?></p>
             </div>
             <h2 class="nm-settings-title"><?php esc_html_e('Emails and websites', domain: 'novamira'); ?></h2>
             <?php if (!history_is_on()) { ?>
@@ -1007,9 +1005,9 @@ function render_destinations_card(): void
             <p class="description"><em><?php esc_html_e('None yet.', domain: 'novamira'); ?></em></p>
         <?php } ?>
         <?php foreach ($hosts as $host) { ?>
-            <label class="nm-destination"><input type="checkbox" name="destinations" value="<?php echo
-                esc_attr($host)
-            ; ?>" checked> <code><?php echo esc_html($host); ?></code></label>
+            <label class="nm-destination"><input type="checkbox" name="destinations" value="<?php echo esc_attr(
+                $host,
+            ); ?>" checked> <code><?php echo esc_html($host); ?></code></label>
         <?php } ?>
     </div>
     <?php
@@ -1036,17 +1034,15 @@ function render_asks_before(int $cutoff): void
                 'Approval level:',
                 domain: 'novamira',
             ); ?></span>
-            <strong class="nm-asks-name"><?php echo
-                esc_html(match (true) {
-                    $skip => __('Approvals skipped', domain: 'novamira'),
-                    $name !== null => $name,
-                    default => sprintf(
-                        /* translators: %d: the attention level from which the AI asks. */
-                        __('Your earlier setting (%d)', domain: 'novamira'),
-                        $cutoff,
-                    ),
-                })
-            ; ?></strong>
+            <strong class="nm-asks-name"><?php echo esc_html(match (true) {
+                $skip => __('Approvals skipped', domain: 'novamira'),
+                $name !== null => $name,
+                default => sprintf(
+                    /* translators: %d: the attention level from which the AI asks. */
+                    __('Your earlier setting (%d)', domain: 'novamira'),
+                    $cutoff,
+                ),
+            }); ?></strong>
             <button type="button" class="button-link nm-asks-change" aria-expanded="false" aria-controls="nm-level-panel"><?php esc_html_e(
                 'Change',
                 domain: 'novamira',
@@ -1055,9 +1051,9 @@ function render_asks_before(int $cutoff): void
         <div class="nm-card nm-level-panel" id="nm-level-panel" hidden>
             <?php render_level_choice($cutoff, id: 'nm-levels');
             render_level_details($cutoff); ?>
-            <p class="nm-level-warning" <?php echo $waiting === 0 ? 'hidden' : ''; ?>><?php echo
-                esc_html(level_warning($waiting))
-            ; ?></p>
+            <p class="nm-level-warning" <?php echo $waiting === 0 ? 'hidden' : ''; ?>><?php echo esc_html(level_warning(
+                $waiting,
+            )); ?></p>
             <p class="nm-actions">
                 <button class="button button-primary" type="submit"><?php esc_html_e(
                     'Save',

@@ -56,7 +56,6 @@ function render(): void
                     'Active design changed. If your AI client is connected, restart the conversation so it reads the new design.',
                     domain: 'novamira',
                 )
-                . '</p></div>'
-        ;
+                . '</p></div>';
     }
 }

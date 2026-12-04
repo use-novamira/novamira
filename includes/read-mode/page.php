@@ -156,17 +156,15 @@ function render_hub_notice(): void
 {
     $status = status();
     ?>
-    <div class="notice notice-info inline"><p><?php echo
-        sprintf(
-            '%s <a href="%s">%s</a>',
-            esc_html__(
-                'Read Mode is on, so only read abilities are listed. Turn single abilities on or off here; you choose the groups of read abilities on the Read Mode page. An MCP session that is already open over STDIO needs a restart to see a change.',
-                domain: 'novamira',
-            ),
-            esc_url(page_url()),
-            esc_html__('Go to Read Mode', domain: 'novamira'),
-        )
-    ; ?></p></div>
+    <div class="notice notice-info inline"><p><?php echo sprintf(
+        '%s <a href="%s">%s</a>',
+        esc_html__(
+            'Read Mode is on, so only read abilities are listed. Turn single abilities on or off here; you choose the groups of read abilities on the Read Mode page. An MCP session that is already open over STDIO needs a restart to see a change.',
+            domain: 'novamira',
+        ),
+        esc_url(page_url()),
+        esc_html__('Go to Read Mode', domain: 'novamira'),
+    ); ?></p></div>
     <?php do_action(HUB_PANEL_HOOK, $status); ?>
     <?php
 }
@@ -227,21 +225,20 @@ function render_status(array $status): void
         <div class="novamira-rm-status-head">
             <h2><?php esc_html_e('Status', domain: 'novamira'); ?></h2>
             <span class="novamira-rm-pill <?php echo $alert ? 'is-alert' : 'is-on'; ?>"><?php echo
-                $alert ? esc_html__('Needs attention', domain: 'novamira') : esc_html__('On', domain: 'novamira')
-            ; ?></span>
+                $alert
+                    ? esc_html__('Needs attention', domain: 'novamira')
+                    : esc_html__('On', domain: 'novamira'); ?></span>
         </div>
         <?php if ($status['updated_at'] > 0): ?>
-            <p><?php echo
-                esc_html(sprintf(
-                    /* translators: 1: date and time, 2: user */
-                    __('Last changed %1$s by %2$s.', domain: 'novamira'),
-                    (string) wp_date(
-                        (string) get_option('date_format') . ' ' . (string) get_option('time_format'),
-                        $status['updated_at'],
-                    ),
-                    describe_user($status['updated_by']),
-                ))
-            ; ?></p>
+            <p><?php echo esc_html(sprintf(
+                /* translators: 1: date and time, 2: user */
+                __('Last changed %1$s by %2$s.', domain: 'novamira'),
+                (string) wp_date(
+                    (string) get_option('date_format') . ' ' . (string) get_option('time_format'),
+                    $status['updated_at'],
+                ),
+                describe_user($status['updated_by']),
+            )); ?></p>
         <?php endif; ?>
         <?php if ($status['state'] === 'unreadable'): ?>
             <p class="novamira-rm-warning is-error"><?php esc_html_e(
@@ -251,14 +248,12 @@ function render_status(array $status): void
         <?php endif; ?>
         <?php render_missing_pro_warning(); ?>
         <?php if (has_action(HUB_PANEL_HOOK) !== false): ?>
-            <p><?php echo
-                sprintf(
-                    '%s <a href="%s">%s</a>.',
-                    esc_html__('You can turn single read abilities on or off in the', domain: 'novamira'),
-                    esc_url(admin_url('admin.php?page=novamira-abilities')),
-                    esc_html__('Abilities Hub', domain: 'novamira'),
-                )
-            ; ?></p>
+            <p><?php echo sprintf(
+                '%s <a href="%s">%s</a>.',
+                esc_html__('You can turn single read abilities on or off in the', domain: 'novamira'),
+                esc_url(admin_url('admin.php?page=novamira-abilities')),
+                esc_html__('Abilities Hub', domain: 'novamira'),
+            ); ?></p>
         <?php endif; ?>
     </div>
     <?php
@@ -274,19 +269,17 @@ function render_missing_pro_warning(): void
         return;
     }
     ?>
-    <p class="novamira-rm-warning"><?php echo
-        esc_html(
-            \novamira_pro_is_active()
-                ? __(
-                    'Read Mode is on but not working as intended: this version of Novamira Pro does not provide its read abilities. Novamira keeps its write abilities turned off. Update Novamira Pro, or turn Read Mode off.',
-                    domain: 'novamira',
-                )
-                : __(
-                    'Read Mode is on but not working as intended: it needs Novamira Pro to be active, and its read abilities are not available. Novamira keeps its write abilities turned off. Activate Novamira Pro, or turn Read Mode off.',
-                    domain: 'novamira',
-                ),
-        )
-    ; ?></p>
+    <p class="novamira-rm-warning"><?php echo esc_html(
+        \novamira_pro_is_active()
+            ? __(
+                'Read Mode is on but not working as intended: this version of Novamira Pro does not provide its read abilities. Novamira keeps its write abilities turned off. Update Novamira Pro, or turn Read Mode off.',
+                domain: 'novamira',
+            )
+            : __(
+                'Read Mode is on but not working as intended: it needs Novamira Pro to be active, and its read abilities are not available. Novamira keeps its write abilities turned off. Activate Novamira Pro, or turn Read Mode off.',
+                domain: 'novamira',
+            ),
+    ); ?></p>
     <?php
 }
 
@@ -361,9 +354,9 @@ function render_pro_card(): void
                 'Read Mode needs a newer version of Novamira Pro. Update Novamira Pro to turn it on.',
                 domain: 'novamira',
             ); ?></p>
-            <a href="<?php echo
-                esc_url(admin_url('update-core.php'))
-            ; ?>" class="button button-primary"><?php esc_html_e('Go to Updates', domain: 'novamira'); ?></a>
+            <a href="<?php echo esc_url(admin_url(
+                'update-core.php',
+            )); ?>" class="button button-primary"><?php esc_html_e('Go to Updates', domain: 'novamira'); ?></a>
         </div>
         <?php
 
@@ -375,9 +368,8 @@ function render_pro_card(): void
             'Read Mode is part of Novamira Pro. Turning it on needs Novamira Pro with an active license.',
             domain: 'novamira',
         ); ?></p>
-        <a href="<?php echo
-            esc_url(NOVAMIRA_PRO_URL . '?utm_source=plugin&utm_medium=read_mode')
-        ; ?>" target="_blank" rel="noopener" class="button button-primary"><?php esc_html_e(
+        <a href="<?php echo esc_url(NOVAMIRA_PRO_URL
+        . '?utm_source=plugin&utm_medium=read_mode'); ?>" target="_blank" rel="noopener" class="button button-primary"><?php esc_html_e(
             'Get Novamira Pro',
             domain: 'novamira',
         ); ?></a>

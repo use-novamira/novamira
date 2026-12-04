@@ -227,8 +227,7 @@ function render_page(int $user_id): void
             . esc_url(admin_url('admin.php?page=novamira-connect'))
             . '">'
             . esc_html__('Back to configuration', domain: 'novamira')
-            . '</a>'
-    ;
+            . '</a>';
     echo '<hr class="wp-header-end">';
     echo
         '<p class="description" style="margin:12px 0 20px;">'
@@ -236,15 +235,13 @@ function render_page(int $user_id): void
                 'The connected apps and application passwords shown here belong to your current WordPress user account.',
                 domain: 'novamira',
             )
-            . '</p>'
-    ;
+            . '</p>';
 
     if ($password_was_revoked) {
         echo
             '<div class="notice notice-success is-dismissible"><p>'
                 . esc_html__('Application password revoked.', domain: 'novamira')
-                . '</p></div>'
-        ;
+                . '</p></div>';
     }
 
     echo '<section id="connected-apps">';
@@ -255,15 +252,13 @@ function render_page(int $user_id): void
                 'These apps are connected to your current WordPress user account through Novamira. Each connection renews automatically whenever the app reconnects. The date below is when access expires only if the app is not used again.',
                 domain: 'novamira',
             )
-            . '</p>'
-    ;
+            . '</p>';
 
     if ($was_revoked) {
         echo
             '<div class="notice notice-success is-dismissible"><p>'
                 . esc_html__('Access revoked successfully.', domain: 'novamira')
-                . '</p></div>'
-        ;
+                . '</p></div>';
     }
 
     if ($apps === []) {
@@ -271,8 +266,7 @@ function render_page(int $user_id): void
     }
     if ($apps !== []) {
         echo
-            '<table class="wp-list-table widefat fixed striped novamira-connections-table novamira-connected-apps-table">'
-        ;
+            '<table class="wp-list-table widefat fixed striped novamira-connections-table novamira-connected-apps-table">';
         echo '<colgroup>';
         echo '<col class="novamira-primary-column">';
         echo '<col class="novamira-date-column">';
@@ -302,8 +296,7 @@ function render_page(int $user_id): void
             echo
                 '<button type="submit" class="button button-small">'
                     . esc_html__('Revoke', domain: 'novamira')
-                    . '</button>'
-            ;
+                    . '</button>';
             echo '</form>';
             echo '</td>';
             echo '</tr>';
@@ -334,8 +327,7 @@ function render_admin_clients_section(): void
         echo
             '<div class="notice notice-success is-dismissible"><p>'
                 . esc_html__('Client ID deleted.', domain: 'novamira')
-                . '</p></div>'
-        ;
+                . '</p></div>';
     }
 
     if ($clients === []) {
@@ -349,8 +341,7 @@ function render_admin_clients_section(): void
                 'Client IDs issued by hand rather than by automatic registration. Each stays valid until deleted here.',
                 domain: 'novamira',
             )
-            . '</p>'
-    ;
+            . '</p>';
     echo '<table class="wp-list-table widefat fixed striped novamira-connections-table novamira-admin-clients-table">';
     echo '<colgroup>';
     echo '<col class="novamira-primary-column">';
@@ -372,18 +363,15 @@ function render_admin_clients_section(): void
         echo
             '<span style="font-size:11px; font-weight:600; color:#646970; background:#f0f0f1; border-radius:10px; padding:1px 8px;">'
                 . esc_html__('manually created', domain: 'novamira')
-                . '</span></td>'
-        ;
+                . '</span></td>';
         echo '<td><code>' . esc_html($client['client_id']) . '</code></td>';
         echo '<td>' . esc_html(format_utc_datetime($client['created_at'])) . '</td>';
         echo '<td>';
-        echo
-            esc_html(
-                $client['last_used_at'] !== null
-                    ? format_utc_datetime($client['last_used_at'])
-                    : __('Never', domain: 'novamira'),
-            )
-        ;
+        echo esc_html(
+            $client['last_used_at'] !== null
+                ? format_utc_datetime($client['last_used_at'])
+                : __('Never', domain: 'novamira'),
+        );
         echo '</td>';
         echo '<td>';
         echo '<form method="post">';
@@ -410,13 +398,13 @@ function render_application_passwords_section(): void
                 'These WordPress Application Passwords belong to your current user account and do not expire. Revoke any Novamira credentials you no longer use.',
                 domain: 'novamira',
             )
-            . '</p>'
-    ;
+            . '</p>';
 
     if ($passwords === []) {
         echo
-            '<p>' . esc_html__('No Novamira application passwords exist for your account.', domain: 'novamira') . '</p>'
-        ;
+            '<p>'
+                . esc_html__('No Novamira application passwords exist for your account.', domain: 'novamira')
+                . '</p>';
         echo '</section>';
         return;
     }

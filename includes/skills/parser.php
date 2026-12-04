@@ -89,7 +89,7 @@ function parse_frontmatter(string $frontmatter_raw): array
                 $read_mode = filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? false;
                 break;
 
-            // Unknown keys silently ignored (lenient).
+                // Unknown keys silently ignored (lenient).
         }
     }
 

@@ -71,7 +71,6 @@ function render(): void
                     'Skill list updated. If your AI client is already connected to this site, restart the conversation (or reconnect the client) so it sees the new state.',
                     domain: 'novamira',
                 )
-                . '</p></div>'
-        ;
+                . '</p></div>';
     }
 }

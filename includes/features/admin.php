@@ -169,9 +169,9 @@ function render_page(): void
             domain: 'novamira',
         ); ?></p>
         <?php if ($notice !== null): ?>
-            <div class="notice notice-<?php echo esc_attr($notice[0]); ?>"><p><?php echo
-                esc_html($notice[1])
-            ; ?></p></div>
+            <div class="notice notice-<?php echo esc_attr($notice[0]); ?>"><p><?php echo esc_html(
+                $notice[1],
+            ); ?></p></div>
         <?php endif; ?>
         <?php \novamira_render_read_mode_management_notice(__(
             'Read Mode is on, so AI agents can use only read abilities, and many of these features are not available. Features cannot be changed until Read Mode is turned off.',
@@ -216,9 +216,9 @@ function render_group(string $heading, array $featureRows, Features\Manager $man
     ?>
     <section class="novamira-admin-list-section">
         <div class="novamira-admin-list-header">
-            <h2><?php echo esc_html($heading); ?> <span class="count"><?php echo
-                (int) count($featureRows)
-            ; ?></span></h2>
+            <h2><?php echo esc_html($heading); ?> <span class="count"><?php echo (int) count(
+                $featureRows,
+            ); ?></span></h2>
         </div>
         <div class="novamira-admin-list-list">
             <?php foreach ($featureRows as $id => $feature): ?>
@@ -248,16 +248,16 @@ function render_row(string $id, Features\Definition $feature, Features\Manager $
     ));
     $confirm = feature_confirmation($active ? 'disable' : 'enable', $feature->label(), $affected_features);
     ?>
-    <article id="<?php echo
-        esc_attr(sanitize_html_class($id))
-    ; ?>" class="novamira-admin-list-row novamira-list-row<?php echo $active ? ' is-on' : ' is-off'; ?>">
+    <article id="<?php echo esc_attr(sanitize_html_class(
+        $id,
+    )); ?>" class="novamira-admin-list-row novamira-list-row<?php echo $active ? ' is-on' : ' is-off'; ?>">
         <?php render_feature_main($feature, $disabled_label, $dependency_warning); ?>
         <div class="novamira-admin-list-actions novamira-list-actions novamira-list-progressive-actions">
             <form
                 method="post"
-                <?php if ($impact->applied): ?>onsubmit="return confirm('<?php echo
-                    esc_js($confirm)
-                ; ?>');"<?php endif; ?>
+                <?php if ($impact->applied): ?>onsubmit="return confirm('<?php echo esc_js(
+                    $confirm,
+                ); ?>');"<?php endif; ?>
             >
                 <?php wp_nonce_field('novamira_set_feature'); ?>
                 <input type="hidden" name="novamira_feature_action" value="set" />
@@ -266,8 +266,9 @@ function render_row(string $id, Features\Definition $feature, Features\Manager $
                 <button type="submit" class="action-btn" <?php disabled(
                     !$impact->applied || \novamira_is_read_mode(),
                 ); ?>><?php echo
-                    $active ? esc_html__('Disable', domain: 'novamira') : esc_html__('Enable', domain: 'novamira')
-                ; ?></button>
+                    $active
+                        ? esc_html__('Disable', domain: 'novamira')
+                        : esc_html__('Enable', domain: 'novamira'); ?></button>
             </form>
         </div>
     </article>
@@ -304,9 +305,9 @@ function render_feature_state(?string $disabledLabel, ?array $dependencyWarning)
         <span class="novamira-list-inline-state"><?php echo esc_html($disabledLabel); ?></span>
         <?php }
     if ($dependencyWarning !== null) { ?>
-        <span class="novamira-list-inline-state is-warning">— <?php echo
-            esc_html($dependencyWarning['label'])
-        ; ?></span>
+        <span class="novamira-list-inline-state is-warning">— <?php echo esc_html(
+            $dependencyWarning['label'],
+        ); ?></span>
         <?php }
 }
 

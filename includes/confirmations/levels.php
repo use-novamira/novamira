@@ -111,9 +111,11 @@ function render_level_choice(int $cutoff, string $id): void
         <div class="nm-level-scale">
             <?php foreach (level_names() as $level => $name) { ?>
                 <label class="nm-level">
-                    <input type="radio" name="level" value="<?php echo esc_attr($level); ?>" data-cutoff="<?php echo
-                        esc_attr((string) LEVELS[$level])
-                    ; ?>" data-name="<?php echo esc_attr($name); ?>" <?php checked(!$skip && $current === $level); ?>>
+                    <input type="radio" name="level" value="<?php echo esc_attr(
+                        $level,
+                    ); ?>" data-cutoff="<?php echo esc_attr(
+                        (string) LEVELS[$level],
+                    ); ?>" data-name="<?php echo esc_attr($name); ?>" <?php checked(!$skip && $current === $level); ?>>
                     <span class="nm-level-name"><?php
 
                     echo esc_html($name);
@@ -125,41 +127,37 @@ function render_level_choice(int $cutoff, string $id): void
                         <span class="nm-level-count" title="<?php esc_attr_e(
                             'How many of your AI\'s recent actions on this site this level asks you about.',
                             domain: 'novamira',
-                        ); ?>"><?php echo
-                            esc_html(sprintf(
-                                /* translators: 1: actions this level asks about, 2: all recent actions. */
-                                _n(
-                                    single: 'Asks about %1$s of %2$s action',
-                                    plural: 'Asks about %1$s of %2$s actions',
-                                    number: $counts['total'],
-                                    domain: 'novamira',
-                                ),
-                                number_format_i18n($counts['levels'][$level]),
-                                number_format_i18n($counts['total']),
-                            ))
-                        ; ?></span>
+                        ); ?>"><?php echo esc_html(sprintf(
+                            /* translators: 1: actions this level asks about, 2: all recent actions. */
+                            _n(
+                                single: 'Asks about %1$s of %2$s action',
+                                plural: 'Asks about %1$s of %2$s actions',
+                                number: $counts['total'],
+                                domain: 'novamira',
+                            ),
+                            number_format_i18n($counts['levels'][$level]),
+                            number_format_i18n($counts['total']),
+                        )); ?></span>
                     <?php } ?>
                 </label>
             <?php } ?>
             <?php if ($current === null) { ?>
                 <label class="nm-level">
-                    <input type="radio" name="level" value="" data-cutoff="<?php echo
-                        esc_attr((string) $cutoff)
-                    ; ?>" <?php checked(!$skip); ?>>
+                    <input type="radio" name="level" value="" data-cutoff="<?php echo esc_attr(
+                        (string) $cutoff,
+                    ); ?>" <?php checked(!$skip); ?>>
                     <span class="nm-level-name"><?php esc_html_e('Your earlier setting', domain: 'novamira'); ?></span>
-                    <span class="nm-level-line"><?php echo
-                        esc_html(sprintf(
-                            /* translators: %d: attention level from 0 to 10. */
-                            __('Asks from level %d. Kept until you pick another.', domain: 'novamira'),
-                            $cutoff,
-                        ))
-                    ; ?></span>
+                    <span class="nm-level-line"><?php echo esc_html(sprintf(
+                        /* translators: %d: attention level from 0 to 10. */
+                        __('Asks from level %d. Kept until you pick another.', domain: 'novamira'),
+                        $cutoff,
+                    )); ?></span>
                 </label>
             <?php } ?>
             <label class="nm-level nm-level-skip">
-                <input type="radio" name="level" value="skip" data-cutoff="<?php echo
-                    esc_attr((string) ALWAYS_ASKS)
-                ; ?>" data-name="<?php esc_attr_e('Approvals skipped', domain: 'novamira'); ?>" <?php checked(
+                <input type="radio" name="level" value="skip" data-cutoff="<?php echo esc_attr(
+                    (string) ALWAYS_ASKS,
+                ); ?>" data-name="<?php esc_attr_e('Approvals skipped', domain: 'novamira'); ?>" <?php checked(
                     $skip,
                 ); ?>>
                 <span class="nm-level-name"><?php
@@ -169,13 +167,11 @@ function render_level_choice(int $cutoff, string $id): void
             </label>
         </div>
         <?php if ($counts !== null) { ?>
-            <p class="description"><?php echo
-                esc_html(sprintf(
-                    /* translators: %s: date. */
-                    __('Counted on the actions your AI took on this site since %s.', domain: 'novamira'),
-                    date_i18n((string) get_option('date_format'), $counts['since']),
-                ))
-            ; ?></p>
+            <p class="description"><?php echo esc_html(sprintf(
+                /* translators: %s: date. */
+                __('Counted on the actions your AI took on this site since %s.', domain: 'novamira'),
+                date_i18n((string) get_option('date_format'), $counts['since']),
+            )); ?></p>
         <?php } ?>
     </fieldset>
     <?php
@@ -231,28 +227,26 @@ function render_level_details(int $cutoff): void
             'To err on the safe side, Novamira also raises the rating of some actions it recognises in your AI\'s code, such as deleting content, installing plugins or sending data to an address not approved yet. The higher rating counts. What Novamira recognises may change in future versions.',
             domain: 'novamira',
         ); ?></p>
-        <p class="nm-level-note"><?php echo
-            wp_kses(
-                sprintf(
-                    /* translators: 1: link to the Abilities Hub, 2: link to Also ask before in Settings. */
-                    __(
-                        'Abilities of other plugins follow your level too, rated by your AI from their description. In the %1$s you can make any ability always ask, and some never ask. To add actions of your site, use %2$s in Settings.',
-                        domain: 'novamira',
-                    ),
-                    '<a href="'
-                    . esc_url(admin_url('admin.php?page=novamira-abilities'))
-                    . '">'
-                    . esc_html__('Abilities Hub', domain: 'novamira')
-                    . '</a>',
-                    '<a href="'
-                    . esc_url(dashboard_url() . '&tab=settings')
-                    . '">'
-                    . esc_html__('Also ask before', domain: 'novamira')
-                    . '</a>',
+        <p class="nm-level-note"><?php echo wp_kses(
+            sprintf(
+                /* translators: 1: link to the Abilities Hub, 2: link to Also ask before in Settings. */
+                __(
+                    'Abilities of other plugins follow your level too, rated by your AI from their description. In the %1$s you can make any ability always ask, and some never ask. To add actions of your site, use %2$s in Settings.',
+                    domain: 'novamira',
                 ),
-                ['a' => ['href' => []]],
-            )
-        ; ?></p>
+                '<a href="'
+                . esc_url(admin_url('admin.php?page=novamira-abilities'))
+                . '">'
+                . esc_html__('Abilities Hub', domain: 'novamira')
+                . '</a>',
+                '<a href="'
+                . esc_url(dashboard_url() . '&tab=settings')
+                . '">'
+                . esc_html__('Also ask before', domain: 'novamira')
+                . '</a>',
+            ),
+            ['a' => ['href' => []]],
+        ); ?></p>
         <p class="nm-level-skip-note"><?php esc_html_e(
             'With approvals skipped, nothing asks.',
             domain: 'novamira',
@@ -288,11 +282,11 @@ function render_level_table(string $chosen): void
                     <?php foreach (array_keys($names) as $level) {
                         $state = level_cell_state($row, LEVELS[$level]);
                         ?>
-                        <td data-level="<?php echo esc_attr($level); ?>"><span class="nm-dot is-<?php echo
-                            esc_attr($state)
-                        ; ?>" aria-hidden="true"></span><span class="screen-reader-text"><?php echo
-                            esc_html($words[$state])
-                        ; ?></span></td>
+                        <td data-level="<?php echo esc_attr($level); ?>"><span class="nm-dot is-<?php echo esc_attr(
+                            $state,
+                        ); ?>" aria-hidden="true"></span><span class="screen-reader-text"><?php echo esc_html(
+                            $words[$state],
+                        ); ?></span></td>
                     <?php
                     } ?>
                 </tr>
@@ -301,9 +295,9 @@ function render_level_table(string $chosen): void
     </table>
     <p class="nm-level-legend">
         <?php foreach ($words as $state => $word) { ?>
-            <span><span class="nm-dot is-<?php echo esc_attr($state); ?>" aria-hidden="true"></span> <?php echo
-                esc_html($word)
-            ; ?></span>
+            <span><span class="nm-dot is-<?php echo esc_attr(
+                $state,
+            ); ?>" aria-hidden="true"></span> <?php echo esc_html($word); ?></span>
         <?php } ?>
     </p>
     <?php

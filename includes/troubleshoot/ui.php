@@ -154,12 +154,10 @@ function render_panel(string $context, string $method = '', bool $with_method_pi
                                     type="text"
                                     class="large-text"
                                     data-novamira-ts="support-subject"
-                                    value="<?php echo
-                                        esc_attr__(
-                                            'Request to fix AI client connections to the WordPress REST API',
-                                            domain: 'novamira',
-                                        )
-                                    ; ?>"
+                                    value="<?php echo esc_attr__(
+                                        'Request to fix AI client connections to the WordPress REST API',
+                                        domain: 'novamira',
+                                    ); ?>"
                                 />
                             </label>
                             <label><strong><?php esc_html_e('Message', domain: 'novamira'); ?></strong>

@@ -159,9 +159,9 @@ function novamira_render_chat_page(): void
             <h1 class="screen-reader-text"><?php esc_html_e('Novamira Chat', domain: 'novamira'); ?></h1>
             <div class="notice notice-info inline">
                 <p><?php echo esc_html(novamira_chat_abilities_off_text()); ?></p>
-                <p><a class="button button-primary" href="<?php echo
-                    esc_url(admin_url('admin.php?page=novamira-connect'))
-                ; ?>"><?php esc_html_e('Open Configuration', domain: 'novamira'); ?></a></p>
+                <p><a class="button button-primary" href="<?php echo esc_url(admin_url(
+                    'admin.php?page=novamira-connect',
+                )); ?>"><?php esc_html_e('Open Configuration', domain: 'novamira'); ?></a></p>
             </div>
         </div>
         <?php

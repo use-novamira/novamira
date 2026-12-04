@@ -93,11 +93,9 @@ $new_url = add_query_arg(['page' => Admin\PAGE_SLUG, 'skill' => 'new'], admin_ur
     ); ?></a>
     <?php if ($user_total > 0): ?>
         <a
-            href="<?php echo
-                esc_url(wp_nonce_url(add_query_arg([
-                    'action' => 'novamira_skill_download_all',
-                ], admin_url('admin-post.php')), action: 'novamira_skill_download_all'))
-            ; ?>"
+            href="<?php echo esc_url(wp_nonce_url(add_query_arg([
+                'action' => 'novamira_skill_download_all',
+            ], admin_url('admin-post.php')), action: 'novamira_skill_download_all')); ?>"
             class="page-title-action"
         ><?php esc_html_e('Download all', domain: 'novamira'); ?></a>
     <?php endif; ?>
@@ -209,9 +207,10 @@ $new_url = add_query_arg(['page' => Admin\PAGE_SLUG, 'skill' => 'new'], admin_ur
                         <span
                             class="novamira-admin-list-warning<?php echo $critical_warning ? ' is-critical' : ''; ?>"
                             role="note"
-                        ><span aria-hidden="true">⚠</span><span><?php echo
-                            esc_html(implode(' · ', $warnings))
-                        ; ?></span></span>
+                        ><span aria-hidden="true">⚠</span><span><?php echo esc_html(implode(
+                            ' · ',
+                            $warnings,
+                        )); ?></span></span>
                     <?php endif; ?>
                 </a>
                 <div class="novamira-admin-list-actions novamira-list-actions novamira-list-progressive-actions">
@@ -222,27 +221,25 @@ $new_url = add_query_arg(['page' => Admin\PAGE_SLUG, 'skill' => 'new'], admin_ur
                         <button type="submit" class="action-btn"><?php echo
                             $enabled
                                 ? esc_html__('Disable', domain: 'novamira')
-                                : esc_html__('Enable', domain: 'novamira')
-                        ; ?></button>
+                                : esc_html__('Enable', domain: 'novamira'); ?></button>
                     </form>
                     <a
                         class="action-btn"
-                        href="<?php echo
-                            esc_url(wp_nonce_url(
-                                add_query_arg([
-                                    'action' => 'novamira_skill_download',
-                                    'post_id' => (int) $post->ID,
-                                ], admin_url('admin-post.php')),
-                                'novamira_skill_download_' . (int) $post->ID,
-                            ))
-                        ; ?>"
+                        href="<?php echo esc_url(wp_nonce_url(
+                            add_query_arg([
+                                'action' => 'novamira_skill_download',
+                                'post_id' => (int) $post->ID,
+                            ], admin_url('admin-post.php')),
+                            'novamira_skill_download_' . (int) $post->ID,
+                        )); ?>"
                     ><?php esc_html_e('Download', domain: 'novamira'); ?></a>
                     <form
                         method="post"
                         action="<?php echo esc_url($action_url); ?>"
-                        onsubmit="return confirm('<?php echo
-                            esc_js(__('Delete this skill permanently?', domain: 'novamira'))
-                        ; ?>');"
+                        onsubmit="return confirm('<?php echo esc_js(__(
+                            'Delete this skill permanently?',
+                            domain: 'novamira',
+                        )); ?>');"
                     >
                         <?php wp_nonce_field('novamira_skill_delete_' . $post->ID); ?>
                         <input type="hidden" name="action" value="novamira_skill_delete" />
@@ -314,9 +311,10 @@ $new_url = add_query_arg(['page' => Admin\PAGE_SLUG, 'skill' => 'new'], admin_ur
                     <form
                         method="post"
                         action="<?php echo esc_url($action_url); ?>"
-                        onsubmit="return confirm('<?php echo
-                            esc_js(__('Delete this skill permanently? This cannot be undone.', domain: 'novamira'))
-                        ; ?>');"
+                        onsubmit="return confirm('<?php echo esc_js(__(
+                            'Delete this skill permanently? This cannot be undone.',
+                            domain: 'novamira',
+                        )); ?>');"
                     >
                         <?php wp_nonce_field('novamira_skill_permanent_delete_' . $post->ID); ?>
                         <input type="hidden" name="action" value="novamira_skill_permanent_delete" />
@@ -410,8 +408,7 @@ $new_url = add_query_arg(['page' => Admin\PAGE_SLUG, 'skill' => 'new'], admin_ur
                 };
                 ?>
             <div class="novamira-admin-list-row novamira-list-row is-external <?php echo
-                $active ? 'is-on' : 'is-off'
-            ; ?>">
+                $active ? 'is-on' : 'is-off'; ?>">
                 <?php if (!$missing_description): ?>
                     <details class="novamira-admin-list-main novamira-admin-list-main--external">
                         <summary class="novamira-admin-list-summary">
@@ -448,11 +445,9 @@ $new_url = add_query_arg(['page' => Admin\PAGE_SLUG, 'skill' => 'new'], admin_ur
                 <?php endif; ?>
                 <div class="novamira-admin-list-actions novamira-list-actions novamira-list-progressive-actions">
                     <?php if ($feature_managed): ?>
-                        <a class="action-btn" href="<?php echo
-                            esc_url(\Novamira\Features\Admin\url(
-                                count($toggleable_managers) === 1 ? $toggleable_managers[0]->id : null,
-                            ))
-                        ; ?>"><?php
+                        <a class="action-btn" href="<?php echo esc_url(\Novamira\Features\Admin\url(
+                            count($toggleable_managers) === 1 ? $toggleable_managers[0]->id : null,
+                        )); ?>"><?php
 
                         echo esc_html($manage_label);
                         ?></a>

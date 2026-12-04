@@ -86,18 +86,14 @@ $page_style = $accent !== '' ? '--ds-accent:' . $accent : '';
             <?php endif; ?>
             <?php $waivers = Novamira\Design\Preflight\waivers($design['content']); ?>
             <?php if ($waivers !== []): ?>
-                <span class="novamira-design-allows"><?php echo
-                    esc_html(sprintf(
-                        /* translators: %s: list of anti-slop rules this design waives */
-                        __('Allows: %s', domain: 'novamira'),
-                        implode(' · ', $waivers),
-                    ))
-                ; ?><span class="novamira-design-allows-help" title="<?php echo
-                    esc_attr__(
-                        'Anti-slop rules this design intentionally waives. Novamira normally flags these AI tells; here they count as a deliberate house-style choice, not a mistake.',
-                        domain: 'novamira',
-                    )
-                ; ?>">?</span></span>
+                <span class="novamira-design-allows"><?php echo esc_html(sprintf(
+                    /* translators: %s: list of anti-slop rules this design waives */
+                    __('Allows: %s', domain: 'novamira'),
+                    implode(' · ', $waivers),
+                )); ?><span class="novamira-design-allows-help" title="<?php echo esc_attr__(
+                    'Anti-slop rules this design intentionally waives. Novamira normally flags these AI tells; here they count as a deliberate house-style choice, not a mistake.',
+                    domain: 'novamira',
+                ); ?>">?</span></span>
             <?php endif; ?>
         </div>
         <div class="nd-detail-actions">
@@ -119,9 +115,9 @@ $page_style = $accent !== '' ? '--ds-accent:' . $accent : '';
                 </form>
             <?php endif; ?>
             <?php if (!$is_active && !$is_ready): ?>
-                <button type="button" class="button" disabled title="<?php echo
-                    esc_attr(Contract\activation_error($inspection))
-                ; ?>"><?php esc_html_e('Activate', domain: 'novamira'); ?></button>
+                <button type="button" class="button" disabled title="<?php echo esc_attr(Contract\activation_error(
+                    $inspection,
+                )); ?>"><?php esc_html_e('Activate', domain: 'novamira'); ?></button>
             <?php endif; ?>
             <?php if ($edit_url !== ''): ?>
                 <a class="button" href="<?php echo esc_url($edit_url); ?>"><?php esc_html_e(
@@ -156,15 +152,16 @@ $page_style = $accent !== '' ? '--ds-accent:' . $accent : '';
     <div class="nd-detail-cols">
         <?php if ($palette !== []): ?>
             <section class="nd-detail-block">
-                <h2><?php esc_html_e('Palette', domain: 'novamira'); ?> <span class="nd-detail-count"><?php echo
-                    esc_html((string) count($palette))
-                ; ?></span></h2>
+                <h2><?php esc_html_e(
+                    'Palette',
+                    domain: 'novamira',
+                ); ?> <span class="nd-detail-count"><?php echo esc_html((string) count($palette)); ?></span></h2>
                 <div class="nd-palette">
                     <?php foreach ($palette as $name => $hex): ?>
                         <div class="nd-palette-chip">
-                            <span class="nd-palette-swatch" style="background:<?php echo
-                                esc_attr(Tokens\css_value($hex))
-                            ; ?>"></span>
+                            <span class="nd-palette-swatch" style="background:<?php echo esc_attr(Tokens\css_value(
+                                $hex,
+                            )); ?>"></span>
                             <span class="nd-palette-name"><?php echo esc_html($name); ?></span>
                             <span class="nd-palette-hex"><?php echo esc_html($hex); ?></span>
                         </div>
@@ -185,12 +182,12 @@ $page_style = $accent !== '' ? '--ds-accent:' . $accent : '';
                                     $radius = is_numeric($v) ? $v . 'px' : $v;
                                     ?>
                                     <div class="nd-radius-spec">
-                                        <span class="nd-radius-box" style="border-radius:<?php echo
-                                            esc_attr(Tokens\css_value($radius))
-                                        ; ?>"></span>
-                                        <span class="nd-shape-spec-label"><?php echo
-                                            esc_html($k . ' · ' . $v)
-                                        ; ?></span>
+                                        <span class="nd-radius-box" style="border-radius:<?php echo esc_attr(Tokens\css_value(
+                                            $radius,
+                                        )); ?>"></span>
+                                        <span class="nd-shape-spec-label"><?php echo esc_html(
+                                            $k . ' · ' . $v,
+                                        ); ?></span>
                                     </div>
                                 <?php endforeach; ?>
                             </div>
@@ -205,22 +202,20 @@ $page_style = $accent !== '' ? '--ds-accent:' . $accent : '';
                         }
                         ?>
                         <div class="nd-shape-group">
-                            <span class="nd-shape-group-label"><?php echo
-                                esc_html(sprintf(
-                                    /* translators: %s: spacing token name */
-                                    __('Space %s', domain: 'novamira'),
-                                    $k,
-                                ))
-                            ; ?></span>
+                            <span class="nd-shape-group-label"><?php echo esc_html(sprintf(
+                                /* translators: %s: spacing token name */
+                                __('Space %s', domain: 'novamira'),
+                                $k,
+                            )); ?></span>
                             <div class="nd-space-rows">
                                 <?php foreach ($steps as $step):
                                     $bar_width = is_numeric($step) ? min((float) $step, 320.0) : 0.0;
                                     ?>
                                     <div class="nd-space-row">
                                         <span class="nd-space-num"><?php echo esc_html($step); ?></span>
-                                        <span class="nd-space-bar" style="width:<?php echo
-                                            esc_attr((string) $bar_width)
-                                        ; ?>px"></span>
+                                        <span class="nd-space-bar" style="width:<?php echo esc_attr(
+                                            (string) $bar_width,
+                                        ); ?>px"></span>
                                     </div>
                                 <?php endforeach; ?>
                             </div>
@@ -240,9 +235,10 @@ $page_style = $accent !== '' ? '--ds-accent:' . $accent : '';
                 <div class="nd-dial">
                     <div class="nd-dial-head">
                         <span class="nd-dial-label"><?php echo esc_html(ucfirst($dial_key)); ?></span>
-                        <span class="nd-dial-value"><?php echo
-                            esc_html(number_format($dials[$dial_key], decimals: 2))
-                        ; ?></span>
+                        <span class="nd-dial-value"><?php echo esc_html(number_format(
+                            $dials[$dial_key],
+                            decimals: 2,
+                        )); ?></span>
                     </div>
                     <div class="nd-dial-track">
                         <span class="nd-dial-fill" style="width:<?php echo esc_attr((string) $dial_pct); ?>%"></span>
@@ -276,18 +272,18 @@ $page_style = $accent !== '' ? '--ds-accent:' . $accent : '';
                     <div class="nd-typespec">
                         <div class="nd-typespec-meta">
                             <code><?php echo esc_html($role); ?></code>
-                            <span class="nd-typespec-family"><?php echo
-                                esc_html($family !== '' ? $family : '—')
-                            ; ?></span>
+                            <span class="nd-typespec-family"><?php echo esc_html(
+                                $family !== '' ? $family : '—',
+                            ); ?></span>
                             <?php if (trim($weight . ' ' . $size) !== ''): ?>
-                                <span class="nd-typespec-num"><?php echo
-                                    esc_html(trim($weight . ' ' . $size))
-                                ; ?></span>
+                                <span class="nd-typespec-num"><?php echo esc_html(trim(
+                                    $weight . ' ' . $size,
+                                )); ?></span>
                             <?php endif; ?>
                         </div>
-                        <div class="nd-typespec-sample" style="<?php echo
-                            esc_attr($sample_style)
-                        ; ?>">Ag · The quick brown fox</div>
+                        <div class="nd-typespec-sample" style="<?php echo esc_attr(
+                            $sample_style,
+                        ); ?>">Ag · The quick brown fox</div>
                     </div>
                 <?php endforeach; ?>
             </div>
@@ -328,15 +324,16 @@ $page_style = $accent !== '' ? '--ds-accent:' . $accent : '';
 
     <?php if ($shadows !== []): ?>
         <section class="nd-detail-block">
-            <h2><?php esc_html_e('Elevation', domain: 'novamira'); ?> <span class="nd-detail-count"><?php echo
-                esc_html((string) count($shadows))
-            ; ?></span></h2>
+            <h2><?php esc_html_e(
+                'Elevation',
+                domain: 'novamira',
+            ); ?> <span class="nd-detail-count"><?php echo esc_html((string) count($shadows)); ?></span></h2>
             <div class="nd-shadows" style="<?php echo esc_attr($vars_style); ?>">
                 <?php foreach ($shadows as $shadow_name => $shadow): ?>
                     <div class="nd-shadow">
-                        <span class="nd-shadow-swatch" style="box-shadow:<?php echo
-                            esc_attr($shadow['css'])
-                        ; ?>"></span>
+                        <span class="nd-shadow-swatch" style="box-shadow:<?php echo esc_attr(
+                            $shadow['css'],
+                        ); ?>"></span>
                         <span class="nd-shadow-name"><?php echo esc_html($shadow_name); ?></span>
                         <span class="nd-shadow-spec"><?php echo esc_html($shadow['spec']); ?></span>
                     </div>
@@ -386,9 +383,10 @@ $page_style = $accent !== '' ? '--ds-accent:' . $accent : '';
 
     <?php if ($animations !== []): ?>
         <section class="nd-detail-block">
-            <h2><?php esc_html_e('Animations', domain: 'novamira'); ?> <span class="nd-detail-count"><?php echo
-                esc_html((string) count($animations))
-            ; ?></span></h2>
+            <h2><?php esc_html_e(
+                'Animations',
+                domain: 'novamira',
+            ); ?> <span class="nd-detail-count"><?php echo esc_html((string) count($animations)); ?></span></h2>
             <div class="nd-anims">
                 <?php foreach ($animations as $anim_name => $anim_desc): ?>
                     <div class="nd-anim">

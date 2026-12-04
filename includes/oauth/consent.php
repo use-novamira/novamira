@@ -218,21 +218,18 @@ function render_form(string $token, string $client_name, string $redirect_uri, s
     \novamira_render_admin_header();
     echo '<div class="wrap">';
     echo '<h1>' . esc_html__('Authorize Application', domain: 'novamira') . '</h1>';
-    echo
-        sprintf(
-            '<p>' . esc_html__('%1$s is requesting %2$s.', domain: 'novamira') . '</p>',
-            '<strong>' . esc_html($client_name) . '</strong>',
-            '<strong>' . esc_html($grant['label']) . '</strong>',
-        )
-    ;
+    echo sprintf(
+        '<p>' . esc_html__('%1$s is requesting %2$s.', domain: 'novamira') . '</p>',
+        '<strong>' . esc_html($client_name) . '</strong>',
+        '<strong>' . esc_html($grant['label']) . '</strong>',
+    );
     echo '<p>' . esc_html($grant['description']) . '</p>';
     echo
         '<p><strong>'
             . esc_html__('Requested OAuth scope:', domain: 'novamira')
             . '</strong> <code>'
             . esc_html($scope)
-            . '</code></p>'
-    ;
+            . '</code></p>';
     if ($grant['risks'] !== []) {
         echo '<p><strong>' . esc_html__('This grant can:', domain: 'novamira') . '</strong></p><ul>';
         foreach ($grant['risks'] as $risk) {
@@ -245,28 +242,24 @@ function render_form(string $token, string $client_name, string $redirect_uri, s
             . esc_html__('Redirect destination:', domain: 'novamira')
             . '</strong> '
             . esc_html($redirect_destination)
-            . '</p>'
-    ;
+            . '</p>';
     echo
         '<p class="description">'
             . esc_html__(
                 'Only authorize applications you trust. The application name is provided by the connecting client.',
                 domain: 'novamira',
             )
-            . '</p>'
-    ;
+            . '</p>';
     echo '<form method="post">';
     wp_nonce_field('novamira_oauth_consent_' . $token);
     echo
         '<button type="submit" name="approve" value="1" class="button button-primary">'
             . esc_html__('Authorize', domain: 'novamira')
-            . '</button> '
-    ;
+            . '</button> ';
     echo
         '<button type="submit" name="deny" value="1" class="button">'
             . esc_html__('Deny', domain: 'novamira')
-            . '</button>'
-    ;
+            . '</button>';
     echo '</form>';
     echo '</div>';
 }

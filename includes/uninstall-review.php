@@ -88,17 +88,15 @@ function novamira_render_uninstall_review_page(): void
         <?php if ($sandbox_file_count > 0): ?>
             <div class="card" style="max-width:760px; margin-top:20px;">
                 <h2><?php esc_html_e('Sandbox files', domain: 'novamira'); ?></h2>
-                <p><strong><?php echo
-                    esc_html(sprintf(
-                        _n(
-                            single: '%d file is present in the Novamira sandbox.',
-                            plural: '%d files are present in the Novamira sandbox.',
-                            number: $sandbox_file_count,
-                            domain: 'novamira',
-                        ),
-                        $sandbox_file_count,
-                    ))
-                ; ?></strong></p>
+                <p><strong><?php echo esc_html(sprintf(
+                    _n(
+                        single: '%d file is present in the Novamira sandbox.',
+                        plural: '%d files are present in the Novamira sandbox.',
+                        number: $sandbox_file_count,
+                        domain: 'novamira',
+                    ),
+                    $sandbox_file_count,
+                )); ?></strong></p>
                 <p><?php esc_html_e(
                     'These files can contain PHP code that provides active site functionality. Deactivating Novamira stops loading them, which may break the site or cause fatal errors. Move any functionality you need to a persistent, independently loaded location before continuing.',
                     domain: 'novamira',
@@ -143,17 +141,15 @@ function novamira_render_uninstall_review_page(): void
                 ); ?></p>
 
                 <?php if ($content_counts['memories'] > 0): ?>
-                    <p><strong><?php echo
-                        esc_html(sprintf(
-                            _n(
-                                single: '%d Novamira Pro memory was found.',
-                                plural: '%d Novamira Pro memories were found.',
-                                number: $content_counts['memories'],
-                                domain: 'novamira',
-                            ),
-                            $content_counts['memories'],
-                        ))
-                    ; ?></strong></p>
+                    <p><strong><?php echo esc_html(sprintf(
+                        _n(
+                            single: '%d Novamira Pro memory was found.',
+                            plural: '%d Novamira Pro memories were found.',
+                            number: $content_counts['memories'],
+                            domain: 'novamira',
+                        ),
+                        $content_counts['memories'],
+                    )); ?></strong></p>
                     <p>
                         <label>
                             <input type="checkbox" name="delete_memories" value="1">
@@ -169,17 +165,15 @@ function novamira_render_uninstall_review_page(): void
                 <?php endif; ?>
 
                 <?php if ($content_counts['user_skills'] > 0): ?>
-                    <p><strong><?php echo
-                        esc_html(sprintf(
-                            _n(
-                                single: '%d user-added skill was found.',
-                                plural: '%d user-added skills were found.',
-                                number: $content_counts['user_skills'],
-                                domain: 'novamira',
-                            ),
-                            $content_counts['user_skills'],
-                        ))
-                    ; ?></strong></p>
+                    <p><strong><?php echo esc_html(sprintf(
+                        _n(
+                            single: '%d user-added skill was found.',
+                            plural: '%d user-added skills were found.',
+                            number: $content_counts['user_skills'],
+                            domain: 'novamira',
+                        ),
+                        $content_counts['user_skills'],
+                    )); ?></strong></p>
                     <p>
                         <label>
                             <input type="checkbox" name="delete_user_skills" value="1">
@@ -195,17 +189,15 @@ function novamira_render_uninstall_review_page(): void
                 <?php endif; ?>
 
                 <?php if ($content_counts['chat_sessions'] > 0): ?>
-                    <p><strong><?php echo
-                        esc_html(sprintf(
-                            _n(
-                                single: '%d Novamira Chat session was found.',
-                                plural: '%d Novamira Chat sessions were found.',
-                                number: $content_counts['chat_sessions'],
-                                domain: 'novamira',
-                            ),
-                            $content_counts['chat_sessions'],
-                        ))
-                    ; ?></strong></p>
+                    <p><strong><?php echo esc_html(sprintf(
+                        _n(
+                            single: '%d Novamira Chat session was found.',
+                            plural: '%d Novamira Chat sessions were found.',
+                            number: $content_counts['chat_sessions'],
+                            domain: 'novamira',
+                        ),
+                        $content_counts['chat_sessions'],
+                    )); ?></strong></p>
                     <p>
                         <label>
                             <input type="checkbox" name="delete_chat_sessions" value="1" checked>
@@ -236,17 +228,15 @@ function novamira_render_uninstall_review_page(): void
                     <p>
                         <label>
                             <input type="checkbox" name="delete_application_passwords" value="1" checked>
-                            <?php echo
-                                esc_html(sprintf(
-                                    _n(
-                                        single: 'When Novamira is deleted, revoke %d Novamira Application Password across all users',
-                                        plural: 'When Novamira is deleted, revoke %d Novamira Application Passwords across all users',
-                                        number: $password_count,
-                                        domain: 'novamira',
-                                    ),
-                                    $password_count,
-                                ))
-                            ; ?>
+                            <?php echo esc_html(sprintf(
+                                _n(
+                                    single: 'When Novamira is deleted, revoke %d Novamira Application Password across all users',
+                                    plural: 'When Novamira is deleted, revoke %d Novamira Application Passwords across all users',
+                                    number: $password_count,
+                                    domain: 'novamira',
+                                ),
+                                $password_count,
+                            )); ?>
                         </label>
                     </p>
                 <?php endif; ?>
@@ -291,9 +281,10 @@ function novamira_render_uninstall_review_page(): void
                         status.textContent = ' <?php echo esc_js(__('Copied.', domain: 'novamira')); ?>';
                     } catch {
                         prompt.select();
-                        status.textContent = ' <?php echo
-                            esc_js(__('Select the prompt and copy it manually.', domain: 'novamira'))
-                        ; ?>';
+                        status.textContent = ' <?php echo esc_js(__(
+                            'Select the prompt and copy it manually.',
+                            domain: 'novamira',
+                        )); ?>';
                     }
                 });
             })();

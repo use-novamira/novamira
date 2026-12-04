@@ -15,9 +15,9 @@ $vars_style ??= '';
 <div class="nd-preview" data-nd-preview style="<?php echo esc_attr($vars_style); ?>">
     <div class="nd-preview-screen">
         <header class="nd-preview-nav">
-            <span class="nd-preview-brand"><span class="nd-preview-mark" aria-hidden="true"></span><?php echo
-                esc_html(get_bloginfo('name'))
-            ; ?></span>
+            <span class="nd-preview-brand"><span class="nd-preview-mark" aria-hidden="true"></span><?php echo esc_html(get_bloginfo(
+                'name',
+            )); ?></span>
             <nav class="nd-preview-links" aria-hidden="true">
                 <span><?php esc_html_e('Work', domain: 'novamira'); ?></span>
                 <span><?php esc_html_e('Studio', domain: 'novamira'); ?></span>

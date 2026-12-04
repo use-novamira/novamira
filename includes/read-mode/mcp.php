@@ -107,7 +107,9 @@ function novamira_read_mode_default_server_config(mixed $config): mixed
         return $config;
     }
 
-    return array_merge($config, novamira_mcp_server_components(NOVAMIRA_MCP_META_TOOLS, static fn(string $type): array => []));
+    return array_merge($config, novamira_mcp_server_components(NOVAMIRA_MCP_META_TOOLS, static fn(
+        string $type,
+    ): array => []));
 }
 
 /**
@@ -305,8 +307,9 @@ function novamira_read_mode_check_list_result(
 }
 
 /** Route a transport context's requests through read mode's list check, once. */
-function novamira_read_mode_install_list_check(\Novamira\Vendor\WP\MCP\Transport\Infrastructure\McpTransportContext $context): void
-{
+function novamira_read_mode_install_list_check(
+    \Novamira\Vendor\WP\MCP\Transport\Infrastructure\McpTransportContext $context,
+): void {
     require_once __DIR__ . '/RequestRouter.php';
     if ($context->request_router instanceof \Novamira\ReadMode\RequestRouter) {
         return;

@@ -54,34 +54,34 @@ $date_format = (string) get_option('date_format') . ' ' . (string) get_option('t
                 <li class="nd-history-item">
                     <div class="nd-history-copy">
                         <strong class="nd-history-date"><?php echo esc_html($date); ?></strong>
-                        <span class="nd-history-meta"><?php echo
-                            esc_html(sprintf(
-                                /* translators: 1: design name, 2: revision author */
-                                __('%1$s · by %2$s', domain: 'novamira'),
-                                $parsed['name'] !== '' ? $parsed['name'] : $post->post_title,
-                                $author_name,
-                            ))
-                        ; ?></span>
+                        <span class="nd-history-meta"><?php echo esc_html(sprintf(
+                            /* translators: 1: design name, 2: revision author */
+                            __('%1$s · by %2$s', domain: 'novamira'),
+                            $parsed['name'] !== '' ? $parsed['name'] : $post->post_title,
+                            $author_name,
+                        )); ?></span>
                     </div>
-                    <span class="nd-history-state <?php echo $ready ? 'is-ready' : 'is-incomplete'; ?>"><?php echo
-                        esc_html($ready ? __('Ready', domain: 'novamira') : __('Incomplete', domain: 'novamira'))
-                    ; ?></span>
-                    <form method="post" action="<?php echo
-                        esc_url($action_url)
-                    ; ?>" onsubmit="return confirm('<?php echo
-                        esc_js(__('Restore this design revision?', domain: 'novamira'))
-                    ; ?>');">
+                    <span class="nd-history-state <?php echo
+                        $ready ? 'is-ready' : 'is-incomplete'; ?>"><?php echo esc_html(
+                            $ready ? __('Ready', domain: 'novamira') : __('Incomplete', domain: 'novamira'),
+                        ); ?></span>
+                    <form method="post" action="<?php echo esc_url(
+                        $action_url,
+                    ); ?>" onsubmit="return confirm('<?php echo esc_js(__(
+                        'Restore this design revision?',
+                        domain: 'novamira',
+                    )); ?>');">
                         <?php wp_nonce_field('novamira_design_restore_' . $revision->ID); ?>
                         <input type="hidden" name="action" value="novamira_design_restore" />
                         <input type="hidden" name="design_id" value="<?php echo (int) $post->ID; ?>" />
                         <input type="hidden" name="revision_id" value="<?php echo (int) $revision->ID; ?>" />
-                        <button type="submit" class="button" <?php disabled(!$can_restore); ?> title="<?php echo
-                            esc_attr(
-                                $can_restore
-                                    ? __('Restore this revision', domain: 'novamira')
-                                    : Contract\activation_error($inspection),
-                            )
-                        ; ?>"><?php esc_html_e('Restore', domain: 'novamira'); ?></button>
+                        <button type="submit" class="button" <?php disabled(
+                            !$can_restore,
+                        ); ?> title="<?php echo esc_attr(
+                            $can_restore
+                                ? __('Restore this revision', domain: 'novamira')
+                                : Contract\activation_error($inspection),
+                        ); ?>"><?php esc_html_e('Restore', domain: 'novamira'); ?></button>
                     </form>
                 </li>
             <?php endforeach; ?>

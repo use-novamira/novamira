@@ -121,8 +121,7 @@ function render(): void
                     'That code has already been used. Start the login again if you still need it.',
                     domain: 'novamira',
                 )
-                . '</p>'
-        ;
+                . '</p>';
         render_code_form(false);
         echo '</div>';
         return;
@@ -165,8 +164,7 @@ function render_code_form(bool $was_rejected): void
         echo
             '<div class="notice notice-error"><p>'
                 . esc_html__('That code is not valid or has expired.', domain: 'novamira')
-                . '</p></div>'
-        ;
+                . '</p></div>';
     }
     echo
         '<p>'
@@ -174,21 +172,18 @@ function render_code_form(bool $was_rejected): void
                 'Enter the code shown by the application that is waiting to connect. Only enter a code you started yourself — a code someone else sent you would connect their session to this site.',
                 domain: 'novamira',
             )
-            . '</p>'
-    ;
+            . '</p>';
     echo '<form method="post" action="' . esc_url(page_url()) . '">';
     wp_nonce_field('novamira_oauth_device_lookup');
     echo '<input type="hidden" name="novamira_action" value="lookup">';
     echo
         '<p><input type="text" name="user_code" size="20" autocomplete="off" spellcheck="false" placeholder="'
             . esc_attr__('XXXX-XXXX', domain: 'novamira')
-            . '"></p>'
-    ;
+            . '"></p>';
     echo
         '<button type="submit" class="button button-primary">'
             . esc_html__('Continue', domain: 'novamira')
-            . '</button>'
-    ;
+            . '</button>';
     echo '</form>';
 }
 
@@ -198,21 +193,18 @@ function render_decision_form(string $user_code, string $client_name, string $sc
     $grant = Consent\consent_grant_details($scope);
     $name = $client_name === '' ? __('An application', domain: 'novamira') : $client_name;
 
-    echo
-        sprintf(
-            '<p>' . esc_html__('%1$s is requesting %2$s.', domain: 'novamira') . '</p>',
-            '<strong>' . esc_html($name) . '</strong>',
-            '<strong>' . esc_html($grant['label']) . '</strong>',
-        )
-    ;
+    echo sprintf(
+        '<p>' . esc_html__('%1$s is requesting %2$s.', domain: 'novamira') . '</p>',
+        '<strong>' . esc_html($name) . '</strong>',
+        '<strong>' . esc_html($grant['label']) . '</strong>',
+    );
     echo '<p>' . esc_html($grant['description']) . '</p>';
     echo
         '<p><strong>'
             . esc_html__('Requested OAuth scope:', domain: 'novamira')
             . '</strong> <code>'
             . esc_html($scope)
-            . '</code></p>'
-    ;
+            . '</code></p>';
     if ($grant['risks'] !== []) {
         echo '<p><strong>' . esc_html__('This grant can:', domain: 'novamira') . '</strong></p><ul>';
         foreach ($grant['risks'] as $risk) {
@@ -226,8 +218,7 @@ function render_decision_form(string $user_code, string $client_name, string $sc
                 'Authorize only if you started this login yourself, on a device you control. The application name is provided by the connecting client.',
                 domain: 'novamira',
             )
-            . '</p>'
-    ;
+            . '</p>';
 
     echo '<form method="post" action="' . esc_url(page_url()) . '">';
     wp_nonce_field('novamira_oauth_device_decide');
@@ -236,13 +227,11 @@ function render_decision_form(string $user_code, string $client_name, string $sc
     echo
         '<button type="submit" name="approve" value="1" class="button button-primary">'
             . esc_html__('Authorize', domain: 'novamira')
-            . '</button> '
-    ;
+            . '</button> ';
     echo
         '<button type="submit" name="deny" value="1" class="button">'
             . esc_html__('Deny', domain: 'novamira')
-            . '</button>'
-    ;
+            . '</button>';
     echo '</form>';
 }
 

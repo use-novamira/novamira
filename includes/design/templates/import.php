@@ -45,12 +45,10 @@ $action_url = admin_url('admin-post.php');
         action="<?php echo esc_url($action_url); ?>"
         enctype="multipart/form-data"
         class="novamira-design-import"
-        onsubmit="return confirm('<?php echo
-            esc_js(__(
-                'Your AI agent reads this DESIGN.md, and it has full access to this site. A file from a source you do not control could hide instructions meant to steer the agent beyond design work. Import only files you trust. Continue?',
-                domain: 'novamira',
-            ))
-        ; ?>');"
+        onsubmit="return confirm('<?php echo esc_js(__(
+            'Your AI agent reads this DESIGN.md, and it has full access to this site. A file from a source you do not control could hide instructions meant to steer the agent beyond design work. Import only files you trust. Continue?',
+            domain: 'novamira',
+        )); ?>');"
     >
         <?php wp_nonce_field('novamira_design_import'); ?>
         <input type="hidden" name="action" value="novamira_design_import" />

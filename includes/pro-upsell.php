@@ -274,8 +274,7 @@ function novamira_render_pro_upsell_card(): void
             <?php echo esc_html(novamira_pro_upsell_blurb()); ?>
         </p>
         <a href="<?php echo
-            $pro_url
-        ; ?>" target="_blank" rel="noopener" class="button button-primary" style="background:#f8ca50;border-color:#f8ca50;color:#1a1a1a;">
+            $pro_url; ?>" target="_blank" rel="noopener" class="button button-primary" style="background:#f8ca50;border-color:#f8ca50;color:#1a1a1a;">
             <?php esc_html_e('Get Novamira Pro', domain: 'novamira'); ?>
         </a>
     </div>

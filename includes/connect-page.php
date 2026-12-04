@@ -432,9 +432,10 @@ function novamira_render_password_row(array $pw, string $dt_format): void
         <td><?php echo esc_html($created); ?></td>
         <td><?php echo esc_html($last_used); ?></td>
         <td>
-            <form method="post" style="margin:0;" onsubmit="return confirm('<?php echo
-                esc_js(__('Revoke this password? Any clients using it will lose access.', domain: 'novamira'))
-            ; ?>');">
+            <form method="post" style="margin:0;" onsubmit="return confirm('<?php echo esc_js(__(
+                'Revoke this password? Any clients using it will lose access.',
+                domain: 'novamira',
+            )); ?>');">
                 <input type="hidden" name="novamira_revoke_uuid" value="<?php echo esc_attr($uuid); ?>" />
                 <input type="hidden" name="_wpnonce" value="<?php echo esc_attr($revoke_nonce); ?>" />
                 <input type="hidden" name="novamira_revoke_password" value="1" />
@@ -646,21 +647,18 @@ function novamira_render_ai_client_chooser(): void
     <script>
     (function () {
         var storageKey = 'novamiraSelectedAiClient';
-        var oauthUnsupported = <?php echo
-            wp_json_encode(__('%s does not support OAuth authentication with Novamira.', domain: 'novamira'))
-        ; ?>;
-        var passwordUnsupported = <?php echo
-            wp_json_encode(__(
-                '%s requires OAuth, so Application Password authentication is not available.',
-                domain: 'novamira',
-            ))
-        ; ?>;
-        var noMethodsAvailable = <?php echo
-            wp_json_encode(__(
-                'No working connection method is available for %s on this site. Check that the site uses HTTPS and can be reached from the environment where the selected AI tool runs.',
-                domain: 'novamira',
-            ))
-        ; ?>;
+        var oauthUnsupported = <?php echo wp_json_encode(__(
+            '%s does not support OAuth authentication with Novamira.',
+            domain: 'novamira',
+        )); ?>;
+        var passwordUnsupported = <?php echo wp_json_encode(__(
+            '%s requires OAuth, so Application Password authentication is not available.',
+            domain: 'novamira',
+        )); ?>;
+        var noMethodsAvailable = <?php echo wp_json_encode(__(
+            'No working connection method is available for %s on this site. Check that the site uses HTTPS and can be reached from the environment where the selected AI tool runs.',
+            domain: 'novamira',
+        )); ?>;
         var commonClientsLabel = <?php echo wp_json_encode(__('Common AI tools', domain: 'novamira')); ?>;
         var allClientsLabel = <?php echo wp_json_encode(__('All supported AI tools', domain: 'novamira')); ?>;
         var searchResultsLabel = <?php echo wp_json_encode(__('Search results', domain: 'novamira')); ?>;
@@ -1059,9 +1057,10 @@ function novamira_render_method_chooser(
                     type="text"
                     id="novamira-hosting-support-subject"
                     class="large-text"
-                    value="<?php echo
-                        esc_attr__('Request to fix AI client connections to the WordPress REST API', domain: 'novamira')
-                    ; ?>"
+                    value="<?php echo esc_attr__(
+                        'Request to fix AI client connections to the WordPress REST API',
+                        domain: 'novamira',
+                    ); ?>"
                 />
                 <label for="novamira-hosting-support-message"><strong><?php esc_html_e(
                     'Message',
@@ -1315,35 +1314,27 @@ function novamira_render_oauth_config_section(string $rest_url): void
         var deeplinkLabelPrefix = <?php echo wp_json_encode(__('One-click install in', domain: 'novamira')); ?>;
         var stepOpenLabel = <?php echo wp_json_encode(__('Open your config', domain: 'novamira')); ?>;
         var stepAddLabel = <?php echo wp_json_encode(__('Add this server', domain: 'novamira')); ?>;
-        var stepAddNote = <?php echo
-            wp_json_encode(__(
-                'If your config file already has content, merge this into your existing config instead of replacing it.',
-                domain: 'novamira',
-            ))
-        ; ?>;
+        var stepAddNote = <?php echo wp_json_encode(__(
+            'If your config file already has content, merge this into your existing config instead of replacing it.',
+            domain: 'novamira',
+        )); ?>;
         var stepRunLabel = <?php echo wp_json_encode(__('Run this in your terminal', domain: 'novamira')); ?>;
         var copyLabel = <?php echo wp_json_encode(__('Copy', domain: 'novamira')); ?>;
         var copiedLabel = <?php echo wp_json_encode(__('Copied!', domain: 'novamira')); ?>;
         var stepSignInLabel = <?php echo wp_json_encode(__('Sign in', domain: 'novamira')); ?>;
-        var stepSignInNote = <?php echo
-            wp_json_encode(__(
-                'The next time your AI tool connects, your browser opens so you can authorize it. Approve to finish connecting.',
-                domain: 'novamira',
-            ))
-        ; ?>;
+        var stepSignInNote = <?php echo wp_json_encode(__(
+            'The next time your AI tool connects, your browser opens so you can authorize it. Approve to finish connecting.',
+            domain: 'novamira',
+        )); ?>;
         var stepSignInRestartLabel = <?php echo wp_json_encode(__('Restart and sign in', domain: 'novamira')); ?>;
-        var stepSignInRestartNote = <?php echo
-            wp_json_encode(__(
-                'Restart your AI tool so it loads the server. On the next start your browser opens to sign in and authorize. Approve to finish.',
-                domain: 'novamira',
-            ))
-        ; ?>;
-        var editConfigNote = <?php echo
-            wp_json_encode(__(
-                'In Claude Desktop, open Settings → Developer → Edit Config to open this file.',
-                domain: 'novamira',
-            ))
-        ; ?>;
+        var stepSignInRestartNote = <?php echo wp_json_encode(__(
+            'Restart your AI tool so it loads the server. On the next start your browser opens to sign in and authorize. Approve to finish.',
+            domain: 'novamira',
+        )); ?>;
+        var editConfigNote = <?php echo wp_json_encode(__(
+            'In Claude Desktop, open Settings → Developer → Edit Config to open this file.',
+            domain: 'novamira',
+        )); ?>;
 
         var manualOpen = false;
 
@@ -1891,9 +1882,9 @@ function novamira_render_password_step(
                 domain: 'novamira',
             ); ?></p>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <code id="novamira-new-pw-value" style="font-size:14px; font-weight:600; padding:6px 10px; background:#fff; border:1px solid #c3c4c7; border-radius:3px;"><?php echo
-                    esc_html($new_password)
-                ; ?></code>
+                <code id="novamira-new-pw-value" style="font-size:14px; font-weight:600; padding:6px 10px; background:#fff; border:1px solid #c3c4c7; border-radius:3px;"><?php echo esc_html(
+                    $new_password,
+                ); ?></code>
                 <button type="button" class="button button-small" onclick="novamiraCopy('novamira-new-pw-value', this)">
                     <?php esc_html_e('Copy password only', domain: 'novamira'); ?>
                 </button>
@@ -1956,8 +1947,7 @@ function novamira_render_password_step(
             <?php echo
                 $has_existing
                     ? esc_html__('Generate another application password', domain: 'novamira')
-                    : esc_html__('Generate application password', domain: 'novamira')
-            ; ?>
+                    : esc_html__('Generate application password', domain: 'novamira'); ?>
         </button>
     </form>
 
@@ -2577,9 +2567,9 @@ function novamira_render_mcpb_download(string $display_password, string $mcp_nam
             <input type="hidden" name="action" value="novamira_download_mcpb">
             <?php wp_nonce_field('novamira_download_mcpb'); ?>
             <input type="hidden" name="novamira_mcpb_password" value="<?php echo esc_attr($display_password); ?>">
-            <input type="hidden" name="novamira_mcpb_name" id="novamira-mcpb-name" value="<?php echo
-                esc_attr($mcp_name)
-            ; ?>">
+            <input type="hidden" name="novamira_mcpb_name" id="novamira-mcpb-name" value="<?php echo esc_attr(
+                $mcp_name,
+            ); ?>">
             <button
                 type="submit"
                 class="button button-primary"
@@ -2933,9 +2923,10 @@ function novamira_render_config_section(string $rest_url, string $username, stri
             if (content) { content.style.display = ''; }
             var manualToggle = document.getElementById('novamira-manual-toggle');
             if (manualToggle && clientLabels[key]) {
-                manualToggle.textContent = <?php echo
-                    wp_json_encode(__('Manual configuration for', domain: 'novamira'))
-                ; ?> + ' ' + clientLabels[key];
+                manualToggle.textContent = <?php echo wp_json_encode(__(
+                    'Manual configuration for',
+                    domain: 'novamira',
+                )); ?> + ' ' + clientLabels[key];
             }
             renderConfig();
             renderPaste();
@@ -3112,16 +3103,19 @@ function novamira_render_config_section(string $rest_url, string $username, stri
                 code = '[mcp_servers.' + serverName + ']\n' +
                     'url = ' + tomlQuote(url) + '\n' +
                     'http_headers = { Authorization = ' + tomlQuote(authHeaderValue.replace(/<[^>]+>/g, '')) + ' }';
-                hintEl.textContent = <?php echo
-                    wp_json_encode(__('Add to your project’s .codex/config.toml file.', domain: 'novamira'))
-                ; ?>;
+                hintEl.textContent = <?php echo wp_json_encode(__(
+                    'Add to your project’s .codex/config.toml file.',
+                    domain: 'novamira',
+                )); ?>;
                 pathsEl.innerHTML = '<ul style="margin:4px 0 0; padding-left:20px;">' +
-                    '<li><strong><?php echo
-                        esc_js(__('Project', domain: 'novamira'))
-                    ; ?></strong>: <code>.codex/config.toml</code></li>' +
-                    '<li><strong><?php echo
-                        esc_js(__('Global', domain: 'novamira'))
-                    ; ?></strong>: <code>~/.codex/config.toml</code></li>' +
+                    '<li><strong><?php echo esc_js(__(
+                        'Project',
+                        domain: 'novamira',
+                    )); ?></strong>: <code>.codex/config.toml</code></li>' +
+                    '<li><strong><?php echo esc_js(__(
+                        'Global',
+                        domain: 'novamira',
+                    )); ?></strong>: <code>~/.codex/config.toml</code></li>' +
                     '</ul>';
             } else {
                 code = '{\n' +
@@ -3135,13 +3129,15 @@ function novamira_render_config_section(string $rest_url, string $username, stri
                     indent + indent + '}\n' +
                     indent + '}\n' +
                     '}';
-                hintEl.textContent = <?php echo
-                    wp_json_encode(__('Add to your project’s .mcp.json file.', domain: 'novamira'))
-                ; ?>;
+                hintEl.textContent = <?php echo wp_json_encode(__(
+                    'Add to your project’s .mcp.json file.',
+                    domain: 'novamira',
+                )); ?>;
                 pathsEl.innerHTML = '<ul style="margin:4px 0 0; padding-left:20px;">' +
-                    '<li><strong><?php echo
-                        esc_js(__('Project', domain: 'novamira'))
-                    ; ?></strong>: <code>.mcp.json</code></li>' +
+                    '<li><strong><?php echo esc_js(__(
+                        'Project',
+                        domain: 'novamira',
+                    )); ?></strong>: <code>.mcp.json</code></li>' +
                     '</ul>';
             }
 
@@ -3553,9 +3549,9 @@ function novamira_render_connect_page(): void
                         'Set up your AI tool above, then use it once. You will see right away if it works.',
                         domain: 'novamira',
                     ); ?>
-                    <a href="<?php echo
-                        esc_url(admin_url('admin.php?page=novamira-troubleshoot'))
-                    ; ?>"><?php esc_html_e('Not working? Open Troubleshoot', domain: 'novamira'); ?></a>
+                    <a href="<?php echo esc_url(admin_url(
+                        'admin.php?page=novamira-troubleshoot',
+                    )); ?>"><?php esc_html_e('Not working? Open Troubleshoot', domain: 'novamira'); ?></a>
                 </p>
             </div>
         <?php endif; ?>

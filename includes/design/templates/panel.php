@@ -36,9 +36,13 @@ $page_style = $page_accent !== '' ? '--ds-accent:' . $page_accent : '';
 ); ?>
 <div class="wrap novamira-design" style="<?php echo esc_attr($page_style); ?>">
     <h1 class="wp-heading-inline"><?php esc_html_e('Design', domain: 'novamira'); ?></h1>
-    <a href="<?php echo
-        esc_url(add_query_arg(['page' => Admin\PAGE_SLUG, 'import' => 1], admin_url('admin.php')))
-    ; ?>" class="page-title-action"><?php esc_html_e('Import DESIGN.md', domain: 'novamira'); ?></a>
+    <a href="<?php echo esc_url(add_query_arg([
+        'page' => Admin\PAGE_SLUG,
+        'import' => 1,
+    ], admin_url('admin.php'))); ?>" class="page-title-action"><?php esc_html_e(
+        'Import DESIGN.md',
+        domain: 'novamira',
+    ); ?></a>
     <hr class="wp-header-end" />
     <p class="novamira-design-intro"><?php esc_html_e(
         'Your site has one design direction: the active design your AI builds within. It is created for this site from a brief, not picked from a catalog. On every page the AI also enforces a floor of anti-slop rules.',
@@ -74,9 +78,8 @@ $page_style = $page_accent !== '' ? '--ds-accent:' . $page_accent : '';
             $card_style = $accent !== '' ? '--ds-accent:' . $accent : '';
             $view_url = add_query_arg(['page' => Admin\PAGE_SLUG, 'view' => $entry['slug']], admin_url('admin.php'));
             ?>
-            <article class="novamira-design-card2<?php echo $is_active ? ' is-active' : ''; ?>" style="<?php echo
-                esc_attr($card_style)
-            ; ?>">
+            <article class="novamira-design-card2<?php echo
+                $is_active ? ' is-active' : ''; ?>" style="<?php echo esc_attr($card_style); ?>">
                 <a class="novamira-design-stage" href="<?php echo esc_url($view_url); ?>">
                     <?php require __DIR__ . '/preview.php'; ?>
                 </a>
@@ -101,18 +104,14 @@ $page_style = $page_accent !== '' ? '--ds-accent:' . $page_accent : '';
                     <?php endif; ?>
                     <?php $waivers = Novamira\Design\Preflight\waivers($entry['content']); ?>
                     <?php if ($waivers !== []): ?>
-                        <span class="novamira-design-allows"><?php echo
-                            esc_html(sprintf(
-                                /* translators: %s: list of anti-slop rules this design waives */
-                                __('Allows: %s', domain: 'novamira'),
-                                implode(' · ', $waivers),
-                            ))
-                        ; ?><span class="novamira-design-allows-help" title="<?php echo
-                            esc_attr__(
-                                'Anti-slop rules this design intentionally waives. Novamira normally flags these AI tells; here they count as a deliberate house-style choice, not a mistake.',
-                                domain: 'novamira',
-                            )
-                        ; ?>">?</span></span>
+                        <span class="novamira-design-allows"><?php echo esc_html(sprintf(
+                            /* translators: %s: list of anti-slop rules this design waives */
+                            __('Allows: %s', domain: 'novamira'),
+                            implode(' · ', $waivers),
+                        )); ?><span class="novamira-design-allows-help" title="<?php echo esc_attr__(
+                            'Anti-slop rules this design intentionally waives. Novamira normally flags these AI tells; here they count as a deliberate house-style choice, not a mistake.',
+                            domain: 'novamira',
+                        ); ?>">?</span></span>
                     <?php endif; ?>
                     <div class="novamira-design-card2-actions">
                         <?php if (!$is_active && $is_ready): ?>
@@ -127,9 +126,9 @@ $page_style = $page_accent !== '' ? '--ds-accent:' . $page_accent : '';
                             </form>
                         <?php endif; ?>
                         <?php if (!$is_active && !$is_ready): ?>
-                            <button type="button" class="button" disabled title="<?php echo
-                                esc_attr(Contract\activation_error($inspection))
-                            ; ?>"><?php esc_html_e('Activate', domain: 'novamira'); ?></button>
+                            <button type="button" class="button" disabled title="<?php echo esc_attr(Contract\activation_error(
+                                $inspection,
+                            )); ?>"><?php esc_html_e('Activate', domain: 'novamira'); ?></button>
                         <?php endif; ?>
                         <?php if ($edit_url !== ''): ?>
                             <a class="button-link" href="<?php echo esc_url($edit_url); ?>"><?php esc_html_e(

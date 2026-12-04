@@ -1767,11 +1767,11 @@ function novamira_render_admin_header(
     </style>
     <div class="novamira-admin-header-wrap">
         <div class="novamira-admin-header">
-            <img src="<?php echo esc_url((string) NOVAMIRA_PLUGIN_URL . 'assets/' . $logo_file); ?>" alt="<?php echo
-                esc_attr($logo_alt)
-            ; ?>" width="<?php echo esc_attr((string) $logo_width); ?>" height="<?php echo
-                esc_attr((string) $logo_height)
-            ; ?>">
+            <img src="<?php echo esc_url(
+                (string) NOVAMIRA_PLUGIN_URL . 'assets/' . $logo_file,
+            ); ?>" alt="<?php echo esc_attr($logo_alt); ?>" width="<?php echo esc_attr(
+                (string) $logo_width,
+            ); ?>" height="<?php echo esc_attr((string) $logo_height); ?>">
         </div>
     </div>
     <?php }

@@ -321,9 +321,10 @@ function render_context_system_section(): void
         <div class="novamira-context-panel novamira-system-box">
             <details class="novamira-system-details">
                 <summary><?php esc_html_e('Show full system context', domain: 'novamira'); ?></summary>
-                <div class="novamira-system-preview-wrap" aria-label="<?php echo
-                    esc_attr__('Read-only system context preview', domain: 'novamira')
-                ; ?>">
+                <div class="novamira-system-preview-wrap" aria-label="<?php echo esc_attr__(
+                    'Read-only system context preview',
+                    domain: 'novamira',
+                ); ?>">
                     <pre class="novamira-system-preview is-full"><?php echo esc_html($preview); ?></pre>
                 </div>
             </details>
@@ -378,12 +379,10 @@ function render_user_context_section(): void
                 name="instructions_content"
                 rows="14"
                 class="large-text code"
-                placeholder="<?php echo
-                    esc_attr__(
-                        'Write site-level context for connected agents. Markdown is supported.',
-                        domain: 'novamira',
-                    )
-                ; ?>"
+                placeholder="<?php echo esc_attr__(
+                    'Write site-level context for connected agents. Markdown is supported.',
+                    domain: 'novamira',
+                ); ?>"
             ><?php echo esc_textarea($content); ?></textarea>
             <p style="margin-top:8px;">
                 <button type="submit" class="button button-primary"><?php esc_html_e(
@@ -433,9 +432,9 @@ function render_context_notice(?array $notice): void
 
     $type = in_array($notice['type'], ['success', 'warning', 'error', 'info'], strict: true) ? $notice['type'] : 'info';
     ?>
-    <div class="notice notice-<?php echo esc_attr($type); ?> is-dismissible"><p><?php echo
-        esc_html($notice['message'])
-    ; ?></p></div>
+    <div class="notice notice-<?php echo esc_attr($type); ?> is-dismissible"><p><?php echo esc_html(
+        $notice['message'],
+    ); ?></p></div>
     <?php
 }
 
