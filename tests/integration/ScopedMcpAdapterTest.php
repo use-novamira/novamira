@@ -9,7 +9,7 @@ final class ScopedMcpAdapterTest extends TestCase
     public function testLockedAdapterVersionIsScoped(): void
     {
         $installed = require __DIR__ . '/../../vendor/composer/installed.php';
-        self::assertContains($installed['versions']['wordpress/mcp-adapter']['pretty_version'], ['0.6.1', 'v0.6.1']);
+        self::assertContains($installed['versions']['wordpress/mcp-adapter']['pretty_version'], ['0.6.2', 'v0.6.2']);
 
         require_once __DIR__ . '/../../vendor/novamira/mcp-adapter/autoload.php';
 

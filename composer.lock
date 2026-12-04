@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "6cec5b8f2e6669c261f4a0bbdbedce35",
+    "content-hash": "be38de5958fdd56305b26d1d15cde4b5",
     "packages": [
         {
             "name": "automattic/jetpack-autoloader",
@@ -1232,16 +1232,16 @@
         },
         {
             "name": "wordpress/mcp-adapter",
-            "version": "v0.6.1",
+            "version": "v0.6.2",
             "source": {
                 "type": "git",
-                "url": "https://github.com/WordPress/mcp-adapter",
-                "reference": "23cb53e0b82f39238eec1c38cb055e28aa30fa7c"
+                "url": "https://github.com/WordPress/mcp-adapter.git",
+                "reference": "5349d0ebb29d8bf6808bbf4023b51fd989f108a3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/WordPress/mcp-adapter/zipball/23cb53e0b82f39238eec1c38cb055e28aa30fa7c",
-                "reference": "23cb53e0b82f39238eec1c38cb055e28aa30fa7c",
+                "url": "https://api.github.com/repos/WordPress/mcp-adapter/zipball/5349d0ebb29d8bf6808bbf4023b51fd989f108a3",
+                "reference": "5349d0ebb29d8bf6808bbf4023b51fd989f108a3",
                 "shasum": ""
             },
             "require": {
@@ -1300,7 +1300,7 @@
                 "issues": "https://github.com/wordpress/mcp-adapter/issues",
                 "source": "https://github.com/wordpress/mcp-adapter"
             },
-            "time": "2026-08-13T05:16:13+00:00"
+            "time": "2026-10-16T08:54:43+00:00"
         },
         {
             "name": "wordpress/php-mcp-schema",
