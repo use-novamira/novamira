@@ -164,6 +164,32 @@ final class LegacyMcpEndpointTest extends TestCase
         self::assertSame('', novamira_legacy_mcp_connection_notice());
     }
 
+    public function testOnlyAnEmptyMcpNotificationAnswerGetsALength(): void
+    {
+        if (!class_exists('WP_HTTP_Response')) {
+            eval(<<<'PHP'
+                class WP_HTTP_Response {
+                    public array $headers = [];
+                    public function __construct(private mixed $data = null, private int $status = 200) {}
+                    public function get_status(): int { return $this->status; }
+                    public function get_data(): mixed { return $this->data; }
+                    public function header(string $key, string $value): void { $this->headers[$key] = $value; }
+                }
+                PHP);
+        }
+        $mcp = new WP_REST_Request('POST', '/mcp/novamira');
+        $length = static fn(mixed $data, int $status, WP_REST_Request $request): array => novamira_mcp_empty_response_length(
+            new WP_HTTP_Response($data, $status),
+            null,
+            $request,
+        )->headers;
+
+        self::assertSame(['Content-Length' => '0'], $length(null, 202, $mcp));
+        self::assertSame([], $length(['jsonrpc' => '2.0'], 200, $mcp));
+        self::assertSame([], $length(['queued' => true], 202, $mcp));
+        self::assertSame([], $length(null, 202, new WP_REST_Request('POST', '/wp/v2/posts')));
+    }
+
     public function testRecommendedUrlUsesTheSitesRestUrl(): void
     {
         $GLOBALS['test_rest_base'] = 'https://example.test/subdirectory/?rest_route=/';

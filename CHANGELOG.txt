@@ -1,5 +1,6 @@
 Unreleased
 * Tweak: You can now choose how long the AI change history is kept, from 1 to 30 days, in Novamira > AI Activity > Settings.
+* Fix: AI clients such as Codex can now connect on servers that sent the empty reply to an MCP notification incomplete.
 * Minor Fixes
 
 v2.0.1 - 2026/12/01

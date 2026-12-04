@@ -753,6 +753,7 @@ if ($is_enabled && $novamira_abilities_supported) {
     // sessions to avoid the adapter evicting active sessions when its default 32-session cap is reached.
     add_filter('novamira_mcp_adapter_session_max_per_user', static fn(): int => 128);
     add_filter('novamira_mcp_adapter_session_inactivity_timeout', static fn(): int => 4 * HOUR_IN_SECONDS);
+    add_filter('rest_post_dispatch', callback: 'novamira_mcp_empty_response_length', priority: 10, accepted_args: 3);
 
     // Brand the default MCP server. Usage instructions are returned from the
     // discover-abilities tool instead of the initialize handshake.

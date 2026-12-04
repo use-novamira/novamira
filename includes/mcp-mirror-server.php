@@ -192,3 +192,25 @@ function novamira_discover_public_abilities(string $type): array
 
     return $filtered;
 }
+
+/**
+ * Give the empty answer to an MCP notification an explicit length.
+ *
+ * The adapter answers notifications with 202 and no body. Without a length some servers send it as
+ * a chunked response they never terminate, which strict MCP clients cannot read.
+ */
+function novamira_mcp_empty_response_length(mixed $response, mixed $server, mixed $request): mixed
+{
+    if (!$response instanceof \WP_HTTP_Response || !$request instanceof \WP_REST_Request) {
+        return $response;
+    }
+    if ($response->get_status() !== 202 || $response->get_data() !== null) {
+        return $response;
+    }
+    if (!str_starts_with($request->get_route(), '/mcp/')) {
+        return $response;
+    }
+
+    $response->header('Content-Length', '0');
+    return $response;
+}
