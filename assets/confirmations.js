@@ -47,7 +47,9 @@
         let savedRules = form.elements.instructions.value.trim();
         form.addEventListener('submit', async (event) => {
             event.preventDefault();
+            const historyDays = form.elements.history_days;
             const saved = await saveSettings(form, {
+                ...(historyDays ? { history_days: Number(historyDays.value) } : {}),
                 hold_emails: form.elements.hold_emails.checked,
                 hide_secrets: form.elements.hide_secrets.checked,
                 instructions: form.elements.instructions.value,

@@ -116,14 +116,22 @@ add_action('novamira_ai_activity_history', static function (): void { ?>
                 'Not covered: changes made outside $wpdb, files, emails already sent and outgoing requests already made. Each item says when some of these happened.',
                 domain: 'novamira',
             ); ?></p>
-            <p><?php esc_html_e(
-                'Saved rows never include password hashes, password reset keys, login sessions, application passwords or the site\'s secret keys. A copy of the users table, made before the AI drops, empties or alters it, does keep password hashes, so restoring from it does not lock everyone out. Everything else the AI changed is kept with its previous value, personal data included, and so is what each call ran, with secrets hidden, for 30 days or until you empty it, so the AI can read it when you ask it to restore something. What people ask the AI is not kept.',
-                domain: 'novamira',
-            ); ?></p>
-            <p><?php esc_html_e(
-                'Recording one write can keep up to 50,000 rows and 256 MB of previous values in the database. The history keeps at most 200,000 rows, for 30 days. Decisions on what the AI asked are kept for 15 days.',
-                domain: 'novamira',
-            ); ?></p>
+            <p><?php echo esc_html(sprintf(
+                /* translators: %s: how long the history is kept, for example "30 days". */
+                __(
+                    'Saved rows never include password hashes, password reset keys, login sessions, application passwords or the site\'s secret keys. A copy of the users table, made before the AI drops, empties or alters it, does keep password hashes, so restoring from it does not lock everyone out. Everything else the AI changed is kept with its previous value, personal data included, and so is what each call ran, with secrets hidden, for %s or until you empty it, so the AI can read it when you ask it to restore something. What people ask the AI is not kept.',
+                    domain: 'novamira',
+                ),
+                retention_text(),
+            )); ?></p>
+            <p><?php echo esc_html(sprintf(
+                /* translators: %s: how long the history is kept, for example "30 days". */
+                __(
+                    'Recording one write can keep up to 50,000 rows and 256 MB of previous values in the database. The history keeps at most 200,000 rows, for %s: you choose how long under Settings. Decisions on what the AI asked are kept for 15 days.',
+                    domain: 'novamira',
+                ),
+                retention_text(),
+            )); ?></p>
             <p><?php esc_html_e(
                 'These records stay on this site: Novamira does not receive them. The site owner is responsible for them as for any other data on the site.',
                 domain: 'novamira',
@@ -146,6 +154,17 @@ add_action('novamira_ai_activity_history_end', static function (): void { ?>
         ); ?></button>
     </div>
     <?php });
+
+/** How long the history is kept, in words: "30 days". */
+function retention_text(): string
+{
+    $days = retention_days();
+    return sprintf(
+        /* translators: %d: number of days. */
+        _n(single: '%d day', plural: '%d days', number: $days, domain: 'novamira'),
+        $days,
+    );
+}
 
 /**
  * @return array<string, string>
@@ -179,7 +198,7 @@ function page_strings(): array
         'approvedBy' => __('Approved by %s', domain: 'novamira'),
         'aiWords' => __('In the AI\'s words, not verified', domain: 'novamira'),
         'loadMore' => __('Show older', domain: 'novamira'),
-        'empty' => __('Nothing the AI did in the last 30 days.', domain: 'novamira'),
+        'empty' => __('Nothing the AI did is in the history.', domain: 'novamira'),
         'unverified' => __('Calls with no previous values saved', domain: 'novamira'),
         'description' => __('The AI says about its request (not verified):', domain: 'novamira'),
         'technical' => __('other technical changes', domain: 'novamira'),

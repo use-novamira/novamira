@@ -45,9 +45,13 @@ function register_list_changes(): void
 {
     wp_register_ability('novamira/list-changes', [
         'label' => __('List AI Changes', domain: 'novamira'),
-        'description' => __(
-            'Lists what AI requests changed on this site in the last 30 days, newest first: one item per request, with Novamira\'s facts in plain words and the AI\'s own description. With group_id, also each call that ran. Use it only when the user asks to restore something done earlier, even days ago: it is not needed for normal work.',
-            domain: 'novamira',
+        'description' => sprintf(
+            /* translators: %s: how long the history is kept, for example "30 days". */
+            __(
+                'Lists what AI requests changed on this site, newest first, as far back as the history is kept (%s): one item per request, with Novamira\'s facts in plain words and the AI\'s own description. With group_id, also each call that ran. Use it only when the user asks to restore something done earlier, even days ago: it is not needed for normal work.',
+                domain: 'novamira',
+            ),
+            retention_text(),
         ),
         'category' => 'context',
         'input_schema' => [

@@ -1470,6 +1470,34 @@ $mysqli->query('DROP TABLE wp_cap, wp_cap_small');
 $out['direct_list'] = J\run_direct_call('novamira/execute-php', ['code' => 'list'], 'msg-list', static fn(): array => ['a', 'b']);
 $out['direct_object_has_summary'] = isset(J\run_direct_call('novamira/execute-php', ['code' => 'object'], 'msg-list', static fn(): array => ['a' => 'b'])['novamira_journal']);
 
+// 53b. The days a person chose decide what the cleanup keeps; anything outside 1 to 30 reads as 30.
+$retention_read = [];
+foreach (['unset' => null, 'seven' => 7, 'from_db' => '7', 'zero' => 0, 'too_long' => 31, 'text' => 'week'] as $label => $stored) {
+    unset($GLOBALS['options'][J\RETENTION_OPTION]);
+    if ($stored !== null) {
+        $GLOBALS['options'][J\RETENTION_OPTION] = $stored;
+    }
+    $retention_read[$label] = [J\chosen_retention_days(), J\retention_days()];
+}
+$out['retention_read'] = $retention_read;
+$retention_rows = static fn(): array => array_column($mysqli->query("SELECT execution FROM wp_novamira_journal WHERE execution LIKE 'keep-%' ORDER BY execution")->fetch_all(MYSQLI_ASSOC), 'execution');
+$retention_seed = static function () use ($mysqli): void {
+    $mysqli->query("DELETE FROM wp_novamira_journal WHERE execution LIKE 'keep-%'");
+    foreach (['keep-03' => 3, 'keep-10' => 10, 'keep-40' => 40] as $execution => $age) {
+        $mysqli->query(sprintf("INSERT INTO wp_novamira_journal (execution, kind, created) VALUES ('%s', 'call', %d)", $execution, time() - ($age * 86_400)));
+    }
+};
+unset($GLOBALS['options'][J\RETENTION_OPTION]);
+$retention_seed();
+J\prune();
+$out['retention_default'] = $retention_rows();
+$GLOBALS['options'][J\RETENTION_OPTION] = 7;
+$retention_seed();
+J\prune();
+$out['retention_shorter'] = $retention_rows();
+unset($GLOBALS['options'][J\RETENTION_OPTION]);
+$mysqli->query("DELETE FROM wp_novamira_journal WHERE execution LIKE 'keep-%'");
+
 // 54. An email waiting for a person outlives the cleanup and the button: the code was told it went out.
 $rows_not_waiting = static fn(): int => (int) $mysqli->query("SELECT COUNT(*) FROM wp_novamira_journal WHERE NOT (kind = 'mail' AND status IN ('held', 'sending'))")->fetch_row()[0];
 $subjects_waiting = static fn(): array => array_column(J\held_mails(), 'subject');

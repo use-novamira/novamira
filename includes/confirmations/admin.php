@@ -552,6 +552,40 @@ function requested_cutoff(WP_REST_Request $request, int $current): int|WP_Error
     );
 }
 
+/** Saves whether secrets are hidden in what the AI reads, when the request says so. */
+function save_hide_secrets(WP_REST_Request $request): void
+{
+    /** @var mixed $hide_secrets */
+    $hide_secrets = $request->get_param('hide_secrets');
+    if (is_bool($hide_secrets)) {
+        update_option(\Novamira\Secrets\SETTING_OPTION, $hide_secrets ? '1' : '0');
+    }
+}
+
+/** Saves the days to keep the AI change history for, when the request sends them and the history is on. */
+function save_history_days(WP_REST_Request $request): ?WP_Error
+{
+    /** @var mixed $days */
+    $days = $request->get_param('history_days');
+    if ($days === null || !history_is_on()) {
+        return null;
+    }
+    $longest = \Novamira\Journal\RETENTION_DAYS;
+    if (is_int($days) && $days >= 1 && $days <= $longest) {
+        update_option(\Novamira\Journal\RETENTION_OPTION, $days, autoload: false);
+        return null;
+    }
+    return new WP_Error(
+        'invalid_settings',
+        sprintf(
+            /* translators: %d: the longest time the history can be kept, in days. */
+            __('Keep the AI change history for 1 to %d days.', domain: 'novamira'),
+            $longest,
+        ),
+        ['status' => 400],
+    );
+}
+
 function save_settings(WP_REST_Request $request): WP_REST_Response|WP_Error
 {
     $current = settings();
@@ -562,6 +596,10 @@ function save_settings(WP_REST_Request $request): WP_REST_Response|WP_Error
     $cutoff = $skip_chosen ? $current['cutoff'] : requested_cutoff($request, $current['cutoff']);
     if ($cutoff instanceof WP_Error) {
         return $cutoff;
+    }
+    $invalid_days = save_history_days($request);
+    if ($invalid_days !== null) {
+        return $invalid_days;
     }
     /** @var mixed $instructions */
     $instructions = $request->get_param('instructions');
@@ -575,11 +613,7 @@ function save_settings(WP_REST_Request $request): WP_REST_Response|WP_Error
     }
     // Choosing a level is the first-time choice too: the Approvals tab stops asking for it.
     $level_chosen = $current['level_chosen'] || $request->get_param('level') !== null;
-    /** @var mixed $hide_secrets */
-    $hide_secrets = $request->get_param('hide_secrets');
-    if (is_bool($hide_secrets)) {
-        update_option(\Novamira\Secrets\SETTING_OPTION, $hide_secrets ? '1' : '0');
-    }
+    save_hide_secrets($request);
     /** @var mixed $hold_emails */
     $hold_emails = $request->get_param('hold_emails');
     $hold_emails = is_bool($hold_emails) ? $hold_emails : $current['hold_emails'];
@@ -978,11 +1012,37 @@ function render_settings_tab(): void
                     domain: 'novamira',
                 ); ?></p>
             </div>
+            <?php if (history_is_on()) {
+                render_history_days_card();
+            } ?>
             <p><button class="button button-primary" type="submit"><?php esc_html_e(
                 'Save settings',
                 domain: 'novamira',
             ); ?></button></p>
         </form>
+    </div>
+    <?php
+}
+
+/** How long the AI change history is kept: a person can shorten it to keep the database smaller. */
+function render_history_days_card(): void
+{
+    $longest = \Novamira\Journal\RETENTION_DAYS;
+    ?>
+    <h2 class="nm-settings-title"><?php esc_html_e('AI change history', domain: 'novamira'); ?></h2>
+    <div class="nm-card">
+        <label for="novamira-history-days"><?php esc_html_e('Days to keep the history', domain: 'novamira'); ?></label>
+        <input type="number" id="novamira-history-days" name="history_days" class="small-text" min="1" max="<?php echo esc_attr(
+            (string) $longest,
+        ); ?>" step="1" required value="<?php echo esc_attr((string) \Novamira\Journal\chosen_retention_days()); ?>">
+        <p class="description"><?php echo esc_html(sprintf(
+            /* translators: %d: the longest time the history can be kept, in days. */
+            __(
+                'From 1 to %d. Fewer days keep the database smaller. After you lower the number, older entries are deleted at the next hourly cleanup and can no longer be restored from the history.',
+                domain: 'novamira',
+            ),
+            $longest,
+        )); ?></p>
     </div>
     <?php
 }

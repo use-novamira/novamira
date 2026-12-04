@@ -99,6 +99,7 @@ function novamira_uninstall_current_site(array $plan): void
     }
     delete_option('novamira_journal_schema');
     delete_option('novamira_journal_cron_marks');
+    delete_option('novamira_journal_retention_days');
     delete_option('novamira_gb_finalizer_poll_token');
     // Cache of the specializations Pro publishes: never user data, always removed.
     delete_option('novamira_specializations');

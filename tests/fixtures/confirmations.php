@@ -375,7 +375,7 @@ $out['no_history_email'] = [
     'setting_stays' => C\settings()['hold_emails'],
     'ai_email_asks' => C\chat_call_check('novamira/execute-php', ['code' => 'wp_mail("a@example.test", "s", "m");'], 0)['must_ask'],
 ];
-eval('namespace Novamira\\Journal; function hold_mail(): void {}');
+eval('namespace Novamira\\Journal; const RETENTION_DAYS = 30; const RETENTION_OPTION = "novamira_journal_retention_days"; function hold_mail(): void {}');
 $out['readable_code'] = [
     'one_line' => C\readable_code('$a = 1; if ($a) { return \'x\'; } // done'),
     'own_lines' => C\readable_code("\$a = 1;\nreturn \$a;"),
@@ -952,6 +952,18 @@ C\save_settings(new WP_REST_Request(['cutoff' => 8]));
 $out['secrets_setting']['untouched'] = \Novamira\Secrets\enabled();
 C\save_settings(new WP_REST_Request(['cutoff' => 8, 'hide_secrets' => true]));
 $out['secrets_setting']['on'] = \Novamira\Secrets\enabled();
+// The days the AI change history is kept are saved with the other settings, from 1 to 30.
+$history_days = static fn(): mixed => $GLOBALS['options']['novamira_journal_retention_days'] ?? null;
+$history_error = static fn(mixed $days): bool => C\save_settings(new WP_REST_Request(['cutoff' => 8, 'history_days' => $days])) instanceof WP_Error;
+$out['history_days'] = ['unset' => $history_days()];
+C\save_settings(new WP_REST_Request(['cutoff' => 8, 'history_days' => 7]));
+$out['history_days']['saved'] = $history_days();
+C\save_settings(new WP_REST_Request(['cutoff' => 8]));
+$out['history_days']['untouched'] = $history_days();
+$out['history_days']['refused'] = [$history_error(0), $history_error(31), $history_error('7'), $history_error(7.5)];
+$out['history_days']['kept_after_refusal'] = $history_days();
+C\save_settings(new WP_REST_Request(['cutoff' => 8, 'history_days' => 30]));
+$out['history_days']['longest'] = $history_days();
 unset($out['email_setting']['generation_kept']);
 $out['refund_check'] = [
     'ai_request_asks' => C\chat_call_check('novamira/execute-php', ['code' => 'wp_remote_post("https://example.test/");'], 0)['must_ask'],

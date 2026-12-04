@@ -616,6 +616,24 @@ final class JournalMysqlTest extends TestCase
         self::assertTrue($r['read_keeps_nothing_open']);
     }
 
+    public function testTheChosenDaysDecideWhatTheCleanupKeeps(): void
+    {
+        $r = self::$result;
+        self::assertSame(
+            [
+                'unset' => [30, 30],
+                'seven' => [7, 7],
+                'from_db' => [7, 7],
+                'zero' => [30, 30],
+                'too_long' => [30, 30],
+                'text' => [30, 30],
+            ],
+            $r['retention_read'],
+        );
+        self::assertSame(['keep-03', 'keep-10'], $r['retention_default']);
+        self::assertSame(['keep-03'], $r['retention_shorter']);
+    }
+
     public function testAWaitingEmailIsNeverDroppedOnItsOwn(): void
     {
         $r = self::$result;

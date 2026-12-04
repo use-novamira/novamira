@@ -73,7 +73,7 @@ Approvals rely on your AI's judgement and on what Novamira recognises: they do n
 
 ### AI change history
 
-While it is on (**Novamira → Features**), Novamira records the database changes your AI makes, with the previous values when it can, for 30 days. To restore something, ask your AI: it reads the history and can make a new change that puts things back. It is not an exact rollback. Files, emails already sent, requests to other services and, if your site sells online, payments are not in the history. With the default settings, emails sent through WordPress while the AI works wait on the page until you send or discard them.
+While it is on (**Novamira → Features**), Novamira records the database changes your AI makes, with the previous values when it can, for 30 days, or fewer if you choose so under **AI Activity → Settings**. To restore something, ask your AI: it reads the history and can make a new change that puts things back. It is not an exact rollback. Files, emails already sent, requests to other services and, if your site sells online, payments are not in the history. With the default settings, emails sent through WordPress while the AI works wait on the page until you send or discard them.
 
 ## Read mode
 

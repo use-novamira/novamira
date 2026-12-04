@@ -29,8 +29,11 @@ const WAITING_MAIL = "kind = 'mail' AND status IN ('held', 'sending')";
 /** Kinds of journal row that hold a change to the site. */
 const SAVED_KINDS = ['update', 'delete', 'insert', 'table'];
 
-/** Journal rows are kept this long by default (filter novamira_journal_retention_days). */
+/** Journal rows are kept this long by default, and it is the longest a person can choose. */
 const RETENTION_DAYS = 30;
+
+/** The days a person chose under AI Activity > Settings, from 1 to RETENTION_DAYS. */
+const RETENTION_OPTION = 'novamira_journal_retention_days';
 
 /** The journal keeps at most this many rows; the oldest go first (filter novamira_journal_max_rows). */
 const MAX_ROWS = 200_000;
@@ -795,6 +798,24 @@ function &table_cache(): array
     return $cache;
 }
 
+/** The days a person chose to keep the journal for: RETENTION_DAYS until they choose. */
+function chosen_retention_days(): int
+{
+    /** @var mixed $days */
+    $days = get_option(RETENTION_OPTION, RETENTION_DAYS);
+    $days = is_numeric($days) ? (int) $days : RETENTION_DAYS;
+    return $days >= 1 && $days <= RETENTION_DAYS ? $days : RETENTION_DAYS;
+}
+
+/** How long journal rows are kept, in days: the person's choice, unless novamira_journal_retention_days replaces it. */
+function retention_days(): int
+{
+    $chosen = chosen_retention_days();
+    /** @var mixed $days */
+    $days = apply_filters('novamira_journal_retention_days', $chosen);
+    return is_int($days) && $days > 0 ? $days : $chosen;
+}
+
 /**
  * Delete journal rows older than the retention period, then the oldest rows beyond the size cap, together
  * with the table copies they point to.
@@ -804,9 +825,7 @@ function prune(): void
     if (!table_ready()) {
         return;
     }
-    /** @var mixed $days */
-    $days = apply_filters('novamira_journal_retention_days', RETENTION_DAYS);
-    $cutoff = time() - ((is_int($days) && $days > 0 ? $days : RETENTION_DAYS) * 86_400);
+    $cutoff = time() - (retention_days() * 86_400);
     /** @var mixed $max */
     $max = apply_filters('novamira_journal_max_rows', MAX_ROWS);
     $max = is_int($max) && $max > 0 ? $max : MAX_ROWS;

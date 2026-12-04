@@ -749,6 +749,17 @@ final class ConfirmationsTest extends TestCase
         self::assertSame(8, $r['default']['cutoff']);
         self::assertTrue($r['default']['hold_emails']);
         self::assertSame(['off' => false, 'untouched' => false, 'on' => true], $r['secrets_setting']);
+        self::assertSame(
+            [
+                'unset' => null,
+                'saved' => 7,
+                'untouched' => 7,
+                'refused' => [true, true, true, true],
+                'kept_after_refusal' => 7,
+                'longest' => 30,
+            ],
+            $r['history_days'],
+        );
         self::assertSame([
             'saved' => false,
             'ai_email_asks' => true,

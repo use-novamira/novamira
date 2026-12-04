@@ -159,9 +159,11 @@ function history_instructions(): string
         ? 'Emails sent through WordPress while you work wait in AI Activity until a person sends or discards them: '
         . 'tell the user, and do not send them again another way. '
         : '';
+    $days = retention_days();
     return (
-        'AI change history: Novamira records your database changes, with their previous values when it can, for 30 '
-        . 'days. Read the history only when the user asks to restore something done earlier, even days ago: '
+        'AI change history: Novamira records your database changes, with their previous values when it can, for '
+        . ($days === 1 ? '1 day' : $days . ' days')
+        . '. Read the history only when the user asks to restore something done earlier, even days ago: '
         . 'novamira/list-changes shows what was done and how to restore it. To restore one operation, pass its '
         . 'operation_id: if operations_since is above 0 it is not the latest, so tell the user and ask whether to undo '
         . 'only that or also what came after it (newest first). It counts only AI work: people may have edited the '
