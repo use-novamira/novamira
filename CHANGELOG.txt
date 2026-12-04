@@ -1,3 +1,7 @@
+Unreleased
+* Tweak: You can now choose how long the AI change history is kept, from 1 to 30 days, in Novamira > AI Activity > Settings.
+* Minor Fixes
+
 v2.0.1 - 2026/12/01
 * Tweak: More abilities from other plugins now count as read-only and run right away, without a rating or an approval: Novamira also recognizes the read-only mark of the MCP format.
 * Tweak: To lower the chance of exposing them by accident, Novamira hides the keys, passwords and API keys it recognizes in what your AI reads. It is on by default and is not a security boundary, and you can now turn it off in Novamira > AI Activity > Settings.
