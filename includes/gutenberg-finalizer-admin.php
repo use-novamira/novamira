@@ -169,6 +169,16 @@ function enqueue_gutenberg_finalizer_editor_bridge(): void
                 return validations;
             };
 
+            // The mounted tree is used only while it still holds every created block: a mount that
+            // replaced inner blocks would otherwise be serialized without what was queued.
+            const keptCreatedBlocks = ( createdBlocks, currentBlocks ) => Array.isArray( currentBlocks )
+                && createdBlocks.every( ( block, index ) => {
+                    const current = currentBlocks[ index ];
+                    return Boolean( current )
+                        && current.clientId === block.clientId
+                        && keptCreatedBlocks( block.innerBlocks || [], current.innerBlocks || [] );
+                } );
+
             const mountAndSettleBlocks = async ( created ) => {
                 const wpApi = window.wp;
                 if ( ! wpApi || ! wpApi.data || ! wpApi.blocks ) {
@@ -241,7 +251,7 @@ function enqueue_gutenberg_finalizer_editor_bridge(): void
                 }
 
                 const settled = blockEditorSelect.getBlocks();
-                return sameTopLevelNames( settled ) ? settled : null;
+                return sameTopLevelNames( settled ) && keptCreatedBlocks( created, settled ) ? settled : null;
             };
 
             const serializeBlocks = async ( blockSpecs ) => {
@@ -1018,6 +1028,16 @@ function gutenberg_finalizer_script(): string
                 return validations;
             };
 
+            // The mounted tree is used only while it still holds every created block: a mount that
+            // replaced inner blocks would otherwise be serialized without what was queued.
+            const keptCreatedBlocks = ( createdBlocks, currentBlocks ) => Array.isArray( currentBlocks )
+                && createdBlocks.every( ( block, index ) => {
+                    const current = currentBlocks[ index ];
+                    return Boolean( current )
+                        && current.clientId === block.clientId
+                        && keptCreatedBlocks( block.innerBlocks || [], current.innerBlocks || [] );
+                } );
+
             // Mount the created blocks in the hidden editor's block-editor store and let their
             // edit() components run their mount effects before serializing. Plugin blocks such as
             // Kadence assign editor-managed attributes (uniqueID, kbVersion, ...) from those
@@ -1110,7 +1130,7 @@ function gutenberg_finalizer_script(): string
                     }
 
                     const settled = blockEditorSelect.getBlocks();
-                    return sameTopLevelNames( settled ) ? settled : null;
+                    return sameTopLevelNames( settled ) && keptCreatedBlocks( created, settled ) ? settled : null;
                 } catch ( error ) {
                     return null;
                 }
