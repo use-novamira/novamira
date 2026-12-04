@@ -37,7 +37,6 @@ if (!$is_new) {
         wp_die(__('Skill not found.', domain: 'novamira'));
     }
 
-    /** @var \WP_Post $post */
     $post = $maybe_post;
     $post_id = (int) $post->ID;
     $title = $post->post_name !== '' ? $post->post_name : $post->post_title;

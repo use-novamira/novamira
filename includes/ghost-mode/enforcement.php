@@ -169,7 +169,6 @@ function project_update_transient(mixed $transient): mixed
         if (!property_exists($projected, $key) || !is_array($projected->{$key})) {
             continue;
         }
-        // @mago-expect analysis:ambiguous-object-property-access -- $transient is a stdClass built by wp_update_plugins().
         $entries = $projected->{$key};
         foreach (canonical_basenames() as $basename) {
             unset($entries[$basename]);

@@ -122,6 +122,7 @@ final class ClientRepository implements ClientRepositoryInterface
     {
         // League's 8.5 ClientRepositoryInterface declares this parameter untyped, so the
         // signature must widen to mixed; narrow back to string for the query below.
+        // @mago-expect analysis:redundant-cast
         $clientIdentifier = (string) $clientIdentifier;
         // @mago-expect lint:no-global
         global $wpdb;

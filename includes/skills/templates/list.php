@@ -18,7 +18,8 @@ if (!Admin\current_user_can_manage()) {
 }
 
 $per_page = 50;
-$paged = max(1, (int) ($_GET['paged'] ?? 1));
+$paged_param = $_GET['paged'] ?? 1;
+$paged = max(1, is_scalar($paged_param) ? (int) $paged_param : 1);
 $user_query = new \WP_Query([
     'post_type' => Cpt\POST_TYPE,
     'post_status' => ['publish', 'draft'],

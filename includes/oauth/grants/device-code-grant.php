@@ -41,12 +41,8 @@ final class DeviceCodeGrant extends AbstractGrant
     /** Kept identical to \Novamira\OAuth\DEVICE_CODE_GRANT_TYPE, which discovery advertises. */
     public const GRANT_IDENTIFIER = 'urn:ietf:params:oauth:grant-type:device_code';
 
-    // The analyzer does not read method bodies of a class extending league's abstract grant, so the
-    // members below look unused to it. They are read in respondToAccessTokenRequest.
-    // @mago-expect analysis:unused-property
     private DeviceCodeStore $device_codes;
 
-    // @mago-expect analysis:unused-property
     private int $poll_interval;
 
     public function __construct(
@@ -83,6 +79,7 @@ final class DeviceCodeGrant extends AbstractGrant
         $authorization = $this->device_codes->find_by_device_code($device_code);
         // An unknown code and a code belonging to another client answer identically: a client that
         // guesses codes learns nothing about which ones exist.
+        // @mago-expect analysis:redundant-cast -- The entity returns its identifier untyped.
         if ($authorization === null || !hash_equals($authorization['client_id'], (string) $client->getIdentifier())) {
             throw OAuthServerException::invalidGrant('The device code is invalid');
         }
@@ -136,7 +133,6 @@ final class DeviceCodeGrant extends AbstractGrant
      * the previous poll is stored to the second, so a client waiting exactly the advertised
      * interval can measure as a fraction under it and would otherwise be slowed for obeying.
      */
-    // @mago-expect analysis:unused-method
     private function polled_too_fast(?string $last_polled_at): bool
     {
         if ($last_polled_at === null) {

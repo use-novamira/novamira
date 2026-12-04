@@ -2,7 +2,7 @@ php-version = "8.0"
 
 [source]
 paths = ["includes", "novamira.php"]
-includes = ["vendor/php-stubs/wordpress-stubs", "vendor/novamira/mcp-adapter/includes", "vendor/novamira/mcp-adapter/schema", "vendor-prefixed/league/oauth2-server/src", "vendor-prefixed/lcobucci/jwt/src", "vendor-prefixed/nyholm/psr7/src", "vendor-prefixed/psr/http-message/src", "vendor-prefixed/psr/http-factory/src", "vendor-prefixed/defuse/php-encryption/src", "vendor-prefixed/nikic/php-parser/lib", "vendor-prefixed/phpmyadmin/sql-parser/src", "stubs"]
+includes = ["vendor/php-stubs/wordpress-stubs", "vendor/novamira/mcp-adapter/includes", "vendor/novamira/mcp-adapter/schema", "vendor-prefixed/league/oauth2-server/src", "vendor-prefixed/league/event/src", "vendor-prefixed/lcobucci/jwt/src", "vendor-prefixed/nyholm/psr7/src", "vendor-prefixed/psr/http-message/src", "vendor-prefixed/psr/http-factory/src", "vendor-prefixed/defuse/php-encryption/src", "vendor-prefixed/nikic/php-parser/lib", "vendor-prefixed/phpmyadmin/sql-parser/src", "stubs"]
 excludes = [".git/**"]
 
 

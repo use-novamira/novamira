@@ -19,12 +19,11 @@ if (!Admin\current_user_can_manage()) {
 
 $design_param = $_GET['design'] ?? '';
 $post_id = is_scalar($design_param) ? (int) $design_param : 0;
-// @mago-expect analysis:mixed-assignment
+/** @var mixed $maybe_post */
 $maybe_post = $post_id > 0 ? get_post($post_id) : null;
 if (!$maybe_post instanceof \WP_Post || $maybe_post->post_type !== Cpt\POST_TYPE) {
     wp_die(__('Design not found.', domain: 'novamira'));
 }
-/** @var \WP_Post $post */
 $post = $maybe_post;
 $content = $post->post_content;
 $name = $post->post_title !== '' ? $post->post_title : $post->post_name;

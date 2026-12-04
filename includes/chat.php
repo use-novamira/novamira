@@ -681,7 +681,7 @@ function novamira_chat_normalize_attachment(array $item): array|WP_Error
     }
 
     return [
-        'id' => (string) wp_generate_uuid4(),
+        'id' => wp_generate_uuid4(),
         'name' => $name,
         'mime_type' => $mime_type,
         'data' => 'data:' . $mime_type . ';base64,' . $parsed['base64'],
@@ -783,7 +783,7 @@ function novamira_chat_rest_model_step(WP_REST_Request $request): array|WP_Error
 function novamira_chat_append_model_step(array $session, array $parsed, array $tools): array
 {
     $now = time();
-    $message_id = (string) wp_generate_uuid4();
+    $message_id = wp_generate_uuid4();
     $message = [
         'id' => $message_id,
         'role' => 'assistant',

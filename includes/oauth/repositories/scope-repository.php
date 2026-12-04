@@ -30,6 +30,7 @@ final class ScopeRepository implements ScopeRepositoryInterface
     {
         // Every synonym resolves to the canonical grant, so a request for `mcp` (what earlier releases
         // advertised) and a request for `full_access` produce the same token.
+        // @mago-expect analysis:redundant-cast -- The interface leaves this parameter untyped.
         if (!in_array((string) $identifier, \Novamira\OAuth\supported_scopes(), strict: true)) {
             return null;
         }

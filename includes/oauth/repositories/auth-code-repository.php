@@ -56,6 +56,7 @@ final class AuthCodeRepository implements AuthCodeRepositoryInterface
 
     public function revokeAuthCode(mixed $codeId): void
     {
+        // @mago-expect analysis:redundant-cast -- The interface leaves this parameter untyped.
         $codeId = (string) $codeId;
         // @mago-expect lint:no-global
         global $wpdb;
@@ -79,6 +80,7 @@ final class AuthCodeRepository implements AuthCodeRepositoryInterface
         // A pure check with no side effects: league calls this before the client, redirect URI, and
         // PKCE code_verifier are validated, so it must not consume the code. Single-use is enforced
         // atomically in revokeAuthCode(), which league calls after a valid exchange.
+        // @mago-expect analysis:redundant-cast -- The interface leaves this parameter untyped.
         $codeId = (string) $codeId;
         // @mago-expect lint:no-global
         global $wpdb;

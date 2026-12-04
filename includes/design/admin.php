@@ -325,12 +325,11 @@ function read_design_id(): int
 
 function load_user_design(int $post_id): \WP_Post
 {
-    // @mago-expect analysis:mixed-assignment
+    /** @var mixed $post */
     $post = get_post($post_id);
     if (!$post instanceof \WP_Post || $post->post_type !== \Novamira\Design\Cpt\POST_TYPE) {
         wp_die(__('Design not found.', domain: 'novamira'));
     }
-    /** @var \WP_Post $post */
     return $post;
 }
 
@@ -385,7 +384,7 @@ function handle_save(): void
     update_post_meta($post_id, \Novamira\Design\Cpt\META_LAST_ACTOR, meta_value: 'user');
     // WordPress may append a suffix if the slug collides (design -> design-2);
     // read the slug it actually stored so the active pointer never drifts.
-    // @mago-expect analysis:mixed-assignment
+    /** @var mixed $saved_post */
     $saved_post = get_post($post_id);
     $actual_slug =
         $saved_post instanceof \WP_Post && $saved_post->post_name !== '' ? $saved_post->post_name : $new_slug;

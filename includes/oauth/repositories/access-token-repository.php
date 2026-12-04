@@ -103,6 +103,7 @@ final class AccessTokenRepository implements AccessTokenRepositoryInterface
 
     public function revokeAccessToken(mixed $tokenId): void
     {
+        // @mago-expect analysis:redundant-cast -- The interface leaves this parameter untyped.
         $tokenId = (string) $tokenId;
         // @mago-expect lint:no-global
         global $wpdb;
@@ -150,6 +151,7 @@ final class AccessTokenRepository implements AccessTokenRepositoryInterface
 
     public function isAccessTokenRevoked(mixed $tokenId): bool
     {
+        // @mago-expect analysis:redundant-cast -- The interface leaves this parameter untyped.
         $tokenId = (string) $tokenId;
         // @mago-expect lint:no-global
         global $wpdb;

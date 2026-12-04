@@ -27,7 +27,6 @@ $design = $slug !== '' ? Library\find($slug) : null;
 if ($design === null) {
     wp_die(__('Design not found.', domain: 'novamira'));
 }
-/** @var array{slug: string, name: string, description: string, content: string} $design */
 
 $tokens = Tokens\extract($design['content']);
 $inspection = Contract\inspect($design['content']);

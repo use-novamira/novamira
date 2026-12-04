@@ -425,7 +425,7 @@ function novamira_render_password_row(array $pw, string $dt_format): void
     $created = $created_date !== false ? $created_date : __('Unknown', domain: 'novamira');
     $last_used_date = ($pw['last_used'] ?? null) !== null ? wp_date($dt_format, (int) $pw['last_used']) : false;
     $last_used = $last_used_date !== false ? $last_used_date : __('Never', domain: 'novamira');
-    $revoke_nonce = (string) wp_create_nonce('novamira_revoke_password_' . $uuid);
+    $revoke_nonce = wp_create_nonce('novamira_revoke_password_' . $uuid);
     ?>
     <tr>
         <td><strong><?php echo esc_html($name); ?></strong></td>
@@ -3180,7 +3180,7 @@ function novamira_render_authorization_header_warning(): void
     }
 
     $test_url = rest_url('wp-site-health/v1/tests/authorization-header');
-    $rest_nonce = (string) wp_create_nonce('wp_rest');
+    $rest_nonce = wp_create_nonce('wp_rest');
     ?>
     <div id="novamira-authorization-header-warning" class="notice notice-warning novamira-keep" role="alert" hidden>
         <p>

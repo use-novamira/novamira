@@ -60,6 +60,7 @@ function to_html(string $md): string
         }
 
         $is_bullet = preg_match('/^[-*]\s+(.*)$/', $trimmed, $m) === 1;
+        // @mago-expect analysis:redundant-type-comparison
         $is_numbered = !$is_bullet && preg_match('/^\d+[.)]\s+(.*)$/', $trimmed, $m) === 1;
         if ($is_bullet || $is_numbered) {
             $html .= flush_para($para);
@@ -261,6 +262,7 @@ function guidance(string $md, array $titles): array
         foreach (explode(separator: "\n", string: $section['body']) as $line) {
             $trimmed = trim($line);
             $is_heading = preg_match('/^#{3,6}\s+(.*)$/', $trimmed, $m) === 1;
+            // @mago-expect analysis:redundant-type-comparison
             $is_item = !$is_heading && preg_match('/^(?:[-*]|\d+[.)])\s+(.*)$/', $trimmed, $m) === 1;
             $text = $is_heading || $is_item ? trim($m[1]) : $trimmed;
 

@@ -225,12 +225,11 @@ function render_panel(string $context, string $method = '', bool $with_method_pi
 function render_assets_once(): void
 {
     static $printed = false;
-    // @mago-expect analysis:impossible-condition
     if ($printed) {
         return;
     }
     $printed = true;
-    $rest_nonce = (string) wp_create_nonce('wp_rest');
+    $rest_nonce = wp_create_nonce('wp_rest');
     $labels = [
         'ok' => __('OK', domain: 'novamira'),
         'warning' => __('Warning', domain: 'novamira'),

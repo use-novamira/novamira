@@ -377,13 +377,11 @@ function novamira_uninstall_content_counts(): array
     }
 
     $counts = ['memories' => 0, 'user_skills' => 0, 'chat_sessions' => 0];
-    // @mago-expect analysis:mixed-assignment -- WordPress returns site ids when fields=ids.
     $site_ids = get_sites(['fields' => 'ids', 'number' => 0]);
     if (!is_array($site_ids)) {
         return $counts;
     }
 
-    // @mago-expect analysis:mixed-assignment
     foreach ($site_ids as $site_id) {
         switch_to_blog((int) $site_id);
         $site_counts = novamira_uninstall_current_site_content_counts();

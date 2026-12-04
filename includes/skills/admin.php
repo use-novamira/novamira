@@ -624,7 +624,6 @@ function load_skill_post(int $post_id): \WP_Post
     if (!$maybe_post instanceof \WP_Post || $maybe_post->post_type !== Cpt\POST_TYPE) {
         wp_die(__('Skill not found.', domain: 'novamira'));
     }
-    /** @var \WP_Post $maybe_post */
     return $maybe_post;
 }
 

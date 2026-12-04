@@ -701,6 +701,7 @@ function mcp_input(string $ability_name, mixed $parameters): mixed
 function invalid_input_text(string $ability_name, mixed $input): string
 {
     $ability = function_exists('wp_get_ability') ? wp_get_ability($ability_name) : null;
+    // @mago-expect analysis:redundant-type-comparison
     if (
         !$ability instanceof \WP_Ability
         || !method_exists($ability, 'get_input_schema')
@@ -1007,7 +1008,7 @@ function undo_review(array $rules): array
     foreach ($names as $name) {
         if (in_array($name, OUTSIDE_HISTORY, strict: true) && ($name !== 'email' || !holds_emails())) {
             // The reason is what Novamira found, in the words the request already shows.
-            return ['undo' => 'no', 'undo_reason' => FOUND_WORDS[$name] ?? ''];
+            return ['undo' => 'no', 'undo_reason' => FOUND_WORDS[$name]];
         }
     }
     if ($names === [] || !history_is_on() || array_intersect($names, UNKNOWN_TO_HISTORY) !== []) {

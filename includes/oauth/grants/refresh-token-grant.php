@@ -33,7 +33,6 @@ final class RefreshTokenGrant extends LeagueRefreshTokenGrant
      */
     protected function validateOldRefreshToken(ServerRequestInterface $request, $clientId): array
     {
-        /** @var array<array-key, mixed> $data */
         $data = parent::validateOldRefreshToken($request, $clientId);
 
         return canonicalize_refresh_token_scopes($data);

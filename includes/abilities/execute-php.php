@@ -150,6 +150,7 @@ function novamira_execute_php($input)
     set_error_handler(static function (int $errno, string $errstr, string $errfile, int $errline) use (
         &$captured,
     ): bool {
+        // @mago-expect analysis:possibly-invalid-argument -- Captured by reference, so its shape reads as open.
         novamira_execute_php_capture_error($captured, $errno, $errstr, $errfile, $errline);
         return true;
     });

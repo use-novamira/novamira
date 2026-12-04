@@ -496,7 +496,6 @@ function novamira_prune_stock_mcp_server(object $server): void
                 if (!is_array($components)) {
                     continue;
                 }
-                // @mago-expect analysis:ambiguous-object-property-access -- A private array of McpComponentRegistry.
                 $target->{$property} = array_filter($components, $keep);
             }
         },

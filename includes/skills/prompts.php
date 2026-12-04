@@ -49,6 +49,7 @@ function register_dynamic_abilities(): void
             'enable_agentic' => boolval($skill['enable_agentic'] ?? true),
         ]);
 
+        // @mago-expect analysis:possibly-invalid-argument -- Skill slugs are stored in lowercase.
         wp_register_ability("novamira/skill-prompt-{$slug}", [
             'label' => $name,
             'description' => $description,

@@ -47,6 +47,7 @@ final class RefreshTokenRepository implements RefreshTokenRepositoryInterface
 
     public function revokeRefreshToken(mixed $tokenId): void
     {
+        // @mago-expect analysis:redundant-cast -- The interface leaves this parameter untyped.
         $tokenId = (string) $tokenId;
         // @mago-expect lint:no-global
         global $wpdb;
@@ -71,6 +72,7 @@ final class RefreshTokenRepository implements RefreshTokenRepositoryInterface
         // scopes and before persisting the new tokens, so consuming the refresh token here would
         // lose it on a later scope or persistence failure. Single-use enforcement is handled by
         // serializing the exchange in the token endpoint (see endpoints/token.php).
+        // @mago-expect analysis:redundant-cast -- The interface leaves this parameter untyped.
         $tokenId = (string) $tokenId;
         // @mago-expect lint:no-global
         global $wpdb;

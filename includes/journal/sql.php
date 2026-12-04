@@ -1049,6 +1049,7 @@ function applicable_unique_keys(string $table, array $columns): array
     }
     $applicable = [];
     foreach ($by_key as $key_columns) {
+        // @mago-expect analysis:template-constraint-violation,less-specific-nested-argument-type -- Column names from the parsed statement.
         if (array_diff($key_columns, $columns) !== []) {
             continue;
         }

@@ -415,7 +415,7 @@ function atomic_status_transition(int $post_id, array $from_statuses, string $to
 function status_transition_lock(int $post_id): string
 {
     $option = sprintf('novamira_gb_status_lock_%d', $post_id);
-    $owner = (string) wp_generate_uuid4();
+    $owner = wp_generate_uuid4();
     $payload = status_transition_lock_payload($owner);
 
     if (add_option(option: $option, value: $payload, autoload: false)) {
@@ -1514,7 +1514,7 @@ function claim_batch(int $batch_id): array|WP_Error
         );
     }
 
-    $lease_owner = (string) wp_generate_uuid4();
+    $lease_owner = wp_generate_uuid4();
     if (!atomic_status_transition($batch->ID, [STATUS_READY, STATUS_FAILED], STATUS_RUNNING)) {
         $fresh_batch = find_batch($batch->ID);
 

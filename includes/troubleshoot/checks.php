@@ -41,8 +41,6 @@ function http_options(): array
  */
 function run_all(?string $method = null): array
 {
-    // 'password' here is the connection-method slug, not a credential — nothing sensitive is compared.
-    // @mago-expect lint:no-insecure-comparison
     $include_oauth = $method !== 'password';
     $include_password = $method !== 'oauth';
 

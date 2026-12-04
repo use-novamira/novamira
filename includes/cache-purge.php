@@ -189,7 +189,6 @@ function send_kinsta_purge(object $purger, string $endpoint, array $urls): bool
 function optional_cache_method(object $object, string $method): ?callable
 {
     $callback = [$object, $method];
-    // @mago-expect analysis:less-specific-nested-return-statement -- is_callable validates the dynamic object/method pair.
     return is_callable($callback) ? $callback : null;
 }
 

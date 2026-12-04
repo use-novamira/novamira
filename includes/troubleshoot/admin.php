@@ -114,7 +114,8 @@ function render_reset_notice(): void
     if (!is_string($raw) || $raw !== '1') {
         return;
     }
-    $removed = (int) ($_GET['removed'] ?? 0);
+    $removed_param = $_GET['removed'] ?? 0;
+    $removed = is_scalar($removed_param) ? (int) $removed_param : 0;
     echo '<div class="notice notice-success is-dismissible"><p>';
     echo esc_html(sprintf(
         /* translators: %d: number of incomplete registrations that were removed */
