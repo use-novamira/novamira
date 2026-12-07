@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Plugin Name: Novamira
  * Plugin URI: https://novamira.ai
  * Description: MCP server that gives AI agents full access to WordPress through PHP execution and filesystem operations. Your AI asks you before the actions it rates as important, and the AI change history records its database changes, with their previous values when it can.
- * Version: 2.0.1
+ * Version: 2.0.2
  * Requires at least: 6.9
  * Requires PHP: 8.0
  * Author: Dynamic.ooo
