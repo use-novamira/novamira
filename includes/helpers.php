@@ -1385,13 +1385,14 @@ function novamira_is_domain_mismatch()
  *
  * Distinguishes between the HTTPS/local-env requirement (`wp_is_application_passwords_supported()`)
  * and a filter-based override (typical of security plugins hooking `wp_is_application_passwords_available`).
+ * `blocker` is the name of the plugin behind that override when it can be told, otherwise ''.
  *
- * @return array{available: bool, reason: 'available'|'unsupported'|'filtered', message: string}
+ * @return array{available: bool, reason: 'available'|'unsupported'|'filtered', message: string, blocker: string}
  */
 function novamira_app_passwords_status(): array
 {
     if (wp_is_application_passwords_available()) {
-        return ['available' => true, 'reason' => 'available', 'message' => ''];
+        return ['available' => true, 'reason' => 'available', 'message' => '', 'blocker' => ''];
     }
 
     if (!wp_is_application_passwords_supported()) {
@@ -1402,17 +1403,117 @@ function novamira_app_passwords_status(): array
                 'Application Passwords require HTTPS or WP_ENVIRONMENT_TYPE set to "local".',
                 domain: 'novamira',
             ),
+            'blocker' => '',
         ];
     }
+
+    $blocker = novamira_app_passwords_blocker();
 
     return [
         'available' => false,
         'reason' => 'filtered',
-        'message' => __(
-            'Application Passwords have been disabled on this site, likely by a security plugin. Check your security plugin settings (e.g. Solid Security, Wordfence, All In One WP Security) and re-enable Application Passwords to continue.',
-            domain: 'novamira',
-        ),
+        'message' => $blocker !== ''
+            ? sprintf(
+                /* translators: %s: name of the plugin that turned Application Passwords off */
+                __(
+                    'Application Passwords are a WordPress feature, and %s has turned them off on this site. To connect with an application password, turn them back on in the %s settings, then reload this page.',
+                    domain: 'novamira',
+                ),
+                $blocker,
+                $blocker,
+            )
+            : __(
+                'Application Passwords are a WordPress feature, and they have been turned off on this site, likely by a security plugin. To connect with an application password, turn them back on in your security plugin settings (e.g. Solid Security, Wordfence, All In One WP Security), then reload this page.',
+                domain: 'novamira',
+            ),
+        'blocker' => $blocker,
     ];
+}
+
+/**
+ * Name of the plugin that turned Application Passwords off, or '' when it cannot be told.
+ *
+ * Some plugins hook WordPress's own `__return_false`, which carries no trace of who added it, so
+ * those are recognised by what they set up alongside it. Any other callback that answers false is
+ * attributed to the plugin whose file defines it.
+ */
+function novamira_app_passwords_blocker(): string
+{
+    if (has_action('show_user_profile', callback: 'wordfence::showDisabledApplicationPasswordsMessage') !== false) {
+        return 'Wordfence';
+    }
+
+    /** @var mixed $aios_configs */
+    $aios_configs = class_exists('AIO_WP_Security') ? get_option('aio_wp_security_configs') : null;
+    if (
+        is_array($aios_configs)
+        && in_array($aios_configs['aiowps_disable_application_password'] ?? null, ['1', 1, true], strict: true)
+    ) {
+        return 'All-In-One Security';
+    }
+
+    return novamira_app_passwords_hooked_blocker();
+}
+
+/**
+ * Name of the plugin whose own callback answers false on the Application Passwords filter, or ''.
+ */
+function novamira_app_passwords_hooked_blocker(): string
+{
+    // @mago-expect lint:no-global -- $wp_filter is the only place WordPress lists the callbacks of a hook.
+    global $wp_filter;
+    /** @var mixed $hook */
+    $hook = is_array($wp_filter) ? $wp_filter['wp_is_application_passwords_available'] ?? null : null;
+    if (!$hook instanceof WP_Hook) {
+        return '';
+    }
+
+    /** @var mixed $callbacks */
+    foreach ($hook->callbacks as $callbacks) {
+        /** @var mixed $entry */
+        foreach (is_array($callbacks) ? $callbacks : [] as $entry) {
+            /** @var mixed $callback */
+            $callback = is_array($entry) ? $entry['function'] ?? null : null;
+            if (!is_callable($callback) || $callback(true) !== false) {
+                continue;
+            }
+            $name = novamira_plugin_name_for_callback($callback);
+            if ($name !== '') {
+                return $name;
+            }
+        }
+    }
+
+    return '';
+}
+
+/**
+ * Name of the plugin whose files define a callback, or '' when it lives outside the plugins directory.
+ */
+function novamira_plugin_name_for_callback(callable $callback): string
+{
+    $reflection = new ReflectionFunction(Closure::fromCallable($callback));
+    $file = $reflection->getFileName();
+    $plugins_dir = trailingslashit(wp_normalize_path(WP_PLUGIN_DIR));
+    $file = $file === false ? '' : wp_normalize_path($file);
+    if (!str_starts_with($file, $plugins_dir)) {
+        return '';
+    }
+
+    $folder = explode('/', substr($file, strlen($plugins_dir)), limit: 2)[0];
+    if ($folder === '' || !function_exists('get_plugins')) {
+        return '';
+    }
+
+    foreach (get_plugins(plugin_folder: '/' . $folder) as $plugin) {
+        /** @var mixed $name */
+        $name = $plugin['Name'] ?? null;
+        if (is_string($name) && $name !== '') {
+            return $name;
+        }
+    }
+
+    return '';
 }
 
 /**

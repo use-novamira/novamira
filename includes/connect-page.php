@@ -760,8 +760,17 @@ function novamira_render_ai_client_chooser(): void
                 activeCard.classList.remove('is-active');
                 activeCard = null;
             }
-            if (availableCards.length === 1 && window.novamiraApplyAuthenticationMethod) {
-                window.novamiraApplyAuthenticationMethod(availableCards[0].getAttribute('data-method'));
+            var workingCards = availableCards.filter(function (card) {
+                return card.getAttribute('data-blocked') !== 'true';
+            });
+            var onlyCard = workingCards.length === 1
+                ? workingCards[0]
+                : (workingCards.length === 0 && availableCards.length === 1 ? availableCards[0] : null);
+            var oauthCard = document.querySelector('.novamira-method-card[data-method="oauth"]');
+            var useOauth = document.getElementById('novamira-password-use-oauth');
+            if (useOauth) { useOauth.hidden = !oauthCard || oauthCard.disabled; }
+            if (onlyCard && window.novamiraApplyAuthenticationMethod) {
+                window.novamiraApplyAuthenticationMethod(onlyCard.getAttribute('data-method'));
             } else if (!activeCard && window.novamiraClearAuthenticationMethod) {
                 window.novamiraClearAuthenticationMethod();
             }
@@ -848,6 +857,25 @@ function novamira_hosting_support_email(string $authentication_context = 'both')
 }
 
 /**
+ * Short label for the Application password card when the method cannot be used, '' when it can.
+ *
+ * @param array{available: bool, reason: 'available'|'unsupported'|'filtered', message: string, blocker: string} $status
+ */
+function novamira_password_blocked_label(array $status): string
+{
+    return match (true) {
+        $status['available'] => '',
+        $status['reason'] === 'unsupported' => __('Requires HTTPS', domain: 'novamira'),
+        $status['blocker'] !== '' => sprintf(
+            /* translators: %s: name of the plugin that turned Application Passwords off */
+            __('Turned off by %s', domain: 'novamira'),
+            $status['blocker'],
+        ),
+        default => __('Turned off by another plugin', domain: 'novamira'),
+    };
+}
+
+/**
  * Stable Step 3 chooser. It contains the three possible connection routes, while
  * the selected client hides routes that do not apply. If exactly one remains, JS
  * selects it automatically without removing or renumbering the step.
@@ -866,7 +894,8 @@ function novamira_render_method_chooser(
     // HTTP site it is not selectable; WordPress already blocks application passwords there too.
     $oauth_available = novamira_oauth_transport_allowed();
     $cli_available = novamira_cli_transport_allowed(home_url('/'), wp_get_environment_type());
-    $password_available = novamira_app_passwords_status()['available'];
+    $password_blocked_label = novamira_password_blocked_label(novamira_app_passwords_status());
+    $password_available = $password_blocked_label === '';
     $hosting = \Novamira\Hosting\Detector::current();
     $hosting_name = is_array($hosting) ? $hosting['name'] : '';
     $hosting_edge = is_array($hosting) ? $hosting['edge'] : '';
@@ -995,7 +1024,8 @@ function novamira_render_method_chooser(
             type="button"
             class="novamira-method-card<?php echo $password_active ? ' is-active' : ''; ?>"
             data-method="password"
-            data-transport-available="<?php echo $password_available ? 'true' : 'false'; ?>"
+            data-transport-available="true"
+            data-blocked="<?php echo $password_available ? 'false' : 'true'; ?>"
             hidden
             disabled
             aria-disabled="true"
@@ -1003,6 +1033,12 @@ function novamira_render_method_chooser(
             <span class="novamira-method-title">
                 <?php esc_html_e('Application password', domain: 'novamira'); ?>
                 <?php echo $password_recommended ? $badge : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                <?php if ($password_blocked_label !== ''): ?>
+                    <span
+                        class="novamira-recommended-badge"
+                        style="color:#8a6d1a; background:#fcf3d7;"
+                    ><?php echo esc_html($password_blocked_label); ?></span>
+                <?php endif; ?>
             </span>
             <span class="description"><?php esc_html_e(
                 'Generate a password and paste it into the selected tool’s config.',
@@ -1825,9 +1861,13 @@ function novamira_render_connect_client_section(
             <?php novamira_render_config_section($rest_url, $username, $display_password); ?>
         <?php endif; ?>
         <?php if (!$has_password): ?>
-            <p class="description" style="margin:16px 0 0;"><?php esc_html_e(
-                'Generate or enter the Application Password in step 3 to continue.',
-                domain: 'novamira',
+            <p class="description" style="margin:16px 0 0;"><?php echo esc_html(
+                novamira_app_passwords_status()['available']
+                    ? __('Generate or enter the Application Password in step 3 to continue.', domain: 'novamira')
+                    : __(
+                        'Turn Application Passwords back on, or choose another connection method in step 3, to continue.',
+                        domain: 'novamira',
+                    ),
             ); ?></p>
         <?php endif; ?>
     </div>
@@ -1840,10 +1880,6 @@ function novamira_render_connect_client_section(
  * Just the generate button (with a collapsible name input) and a success notice after generation.
  * The list of existing passwords lives in the separate manage section at the bottom of the page.
  */
-// Complexity is inherent: this is a single HTML template whose branches (password availability,
-// newly generated vs. pasted vs. no password, has-existing toggles, error notices) each gate a
-// distinct piece of inline markup. Splitting them into helpers would fragment one cohesive view.
-// @mago-expect lint:cyclomatic-complexity
 function novamira_render_password_step(
     ?string $new_password,
     ?string $existing_password = null,
@@ -1852,17 +1888,23 @@ function novamira_render_password_step(
     $pw_status = novamira_app_passwords_status();
     $has_existing = novamira_get_mcp_passwords() !== [];
     $existing_section_open = $existing_password !== null || $existing_error !== null;
-    ?>
-    <p class="description" style="margin:0 0 12px;">
-        <?php esc_html_e(
-            'Generate an application password that your AI tool will use to authenticate with WordPress. The password is embedded into the connection text in step 4.',
-            domain: 'novamira',
-        ); ?>
-    </p>
 
-    <?php if (!$pw_status['available']): ?>
+    if (!$pw_status['available']) {
+        ?>
         <div class="notice notice-error inline" style="margin:12px 0 16px;">
             <p><strong><?php echo esc_html($pw_status['message']); ?></strong></p>
+            <p id="novamira-password-use-oauth" style="margin:8px 0;">
+                <?php esc_html_e(
+                    'You can also connect with OAuth, which does not use Application Passwords.',
+                    domain: 'novamira',
+                ); ?>
+                <button
+                    type="button"
+                    class="button"
+                    style="margin-left:6px;"
+                    onclick="novamiraApplyAuthenticationMethod('oauth')"
+                ><?php esc_html_e('Use OAuth instead', domain: 'novamira'); ?></button>
+            </p>
             <?php if ($pw_status['reason'] === 'unsupported' && novamira_likely_local_http()): ?>
                 <p style="margin:8px 0 0;">
                     <?php esc_html_e(
@@ -1873,7 +1915,17 @@ function novamira_render_password_step(
                 <pre style="background:#f6f7f7; border:1px solid #c3c4c7; padding:8px 12px; margin:6px 0 0; font-size:13px; border-radius:3px;">define('WP_ENVIRONMENT_TYPE', 'local');</pre>
             <?php endif; ?>
         </div>
-    <?php endif; ?>
+        <?php
+
+        return;
+    }
+    ?>
+    <p class="description" style="margin:0 0 12px;">
+        <?php esc_html_e(
+            'Generate an application password that your AI tool will use to authenticate with WordPress. The password is embedded into the connection text in step 4.',
+            domain: 'novamira',
+        ); ?>
+    </p>
 
     <?php if ($new_password !== null): ?>
         <div class="notice notice-success inline" style="margin:8px 0 16px;">
@@ -1942,8 +1994,7 @@ function novamira_render_password_step(
         <button
             type="submit"
             name="novamira_create_password"
-            class="button button-primary"
-            <?php echo !$pw_status['available'] ? 'disabled' : ''; ?>>
+            class="button button-primary">
             <?php echo
                 $has_existing
                     ? esc_html__('Generate another application password', domain: 'novamira')

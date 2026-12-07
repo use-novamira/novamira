@@ -1,5 +1,6 @@
 Unreleased
 * Tweak: You can now choose how long the AI change history is kept, from 1 to 30 days, in Novamira > AI Activity > Settings.
+* Tweak: The Application password connection method now stays visible on the Configuration page when another plugin has turned Application Passwords off, where it was previously hidden. Selecting it explains what happened, names that plugin when Novamira can tell, and offers OAuth instead.
 * Fix: The Block Editor Queue now keeps queued inner blocks, such as list items, when the hidden editor replaces them while it loads, where lists could be saved empty.
 * Fix: AI clients such as Codex can now connect on servers that sent the empty reply to an MCP notification incomplete.
 * Minor Fixes
