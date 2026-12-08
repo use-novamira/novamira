@@ -91,7 +91,7 @@ function novamira_register_chat_menu(): void
     );
 }
 
-function novamira_enqueue_chat_assets(string $hook): void
+function novamira_enqueue_chat_assets(mixed $hook = null): void
 {
     if (!novamira_chat_is_enabled() || $hook !== 'novamira_page_' . NOVAMIRA_CHAT_PAGE) {
         return;

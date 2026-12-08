@@ -102,7 +102,7 @@ function register_post_handlers(): void
     add_action('admin_post_novamira_design_delete', __NAMESPACE__ . '\\handle_delete');
 }
 
-function enqueue_assets(string $hook): void
+function enqueue_assets(mixed $hook = null): void
 {
     if ($hook !== 'novamira_page_' . PAGE_SLUG) {
         return;

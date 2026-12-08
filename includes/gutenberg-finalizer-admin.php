@@ -41,7 +41,7 @@ function disable_gutenberg_finalizer_editor_client_side_media_processing(mixed $
     return $enabled;
 }
 
-function enqueue_gutenberg_finalizer_assets(string $hook_suffix): void
+function enqueue_gutenberg_finalizer_assets(mixed $hook_suffix = null): void
 {
     if (is_gutenberg_finalizer_editor_request()) {
         enqueue_gutenberg_finalizer_editor_bridge();

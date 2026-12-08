@@ -577,9 +577,8 @@ if (
 // Add community links to the plugin row meta on the Plugins page.
 add_filter(
     'plugin_row_meta',
-    /** @param string[] $plugin_meta */
-    static function (array $plugin_meta, string $plugin_file): array {
-        if ($plugin_file === plugin_basename(__FILE__)) {
+    static function (mixed $plugin_meta, mixed $plugin_file = null): mixed {
+        if (is_array($plugin_meta) && $plugin_file === plugin_basename(__FILE__)) {
             $plugin_meta[] = '<a href="https://www.facebook.com/groups/novamira" target="_blank" rel="noopener noreferrer">Facebook Community</a>';
             $plugin_meta[] = '<a href="https://discord.gg/novamira" target="_blank" rel="noopener noreferrer">Discord</a>';
         }
@@ -628,7 +627,7 @@ add_action('wp_ajax_novamira_toggle_ability', callback: 'novamira_handle_ability
 add_action('wp_ajax_novamira_set_ability_choice', callback: 'novamira_handle_ability_choice_ajax');
 
 // Admin page stylesheets — card layouts matching Skills.
-add_action('admin_enqueue_scripts', static function (string $hook): void {
+add_action('admin_enqueue_scripts', static function (mixed $hook = null): void {
     $debug_assets = defined('WP_DEBUG') && constant('WP_DEBUG') === true;
     $asset_version = static fn(string $path): string => $debug_assets && is_file($path)
         ? (string) filemtime($path)

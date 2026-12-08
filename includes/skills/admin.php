@@ -143,7 +143,7 @@ function register_post_handlers(): void
     }
 }
 
-function enqueue_assets(string $hook): void
+function enqueue_assets(mixed $hook = null): void
 {
     // Submenu page hook id is `<parent>_page_<slug>` where `<parent>` is
     // the sanitised menu_title of the parent top-level menu ("Novamira").

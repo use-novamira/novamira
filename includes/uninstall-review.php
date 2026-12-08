@@ -39,12 +39,12 @@ function novamira_register_uninstall_review_page(): void
 }
 
 /**
- * @param array<string, string> $actions Plugin row actions.
- * @return array<string, string>
+ * @param mixed $actions Plugin row actions.
+ * @return mixed
  */
-function novamira_uninstall_action_links(array $actions): array
+function novamira_uninstall_action_links(mixed $actions): mixed
 {
-    if (!array_key_exists('deactivate', $actions) || !novamira_current_user_can_manage()) {
+    if (!is_array($actions) || !array_key_exists('deactivate', $actions) || !novamira_current_user_can_manage()) {
         return $actions;
     }
 

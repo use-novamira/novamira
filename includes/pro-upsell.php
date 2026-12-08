@@ -126,8 +126,8 @@ add_action(
  */
 add_filter(
     'plugin_action_links_' . plugin_basename(dirname(__DIR__) . '/novamira.php'),
-    static function (array $links): array {
-        if (novamira_pro_is_active()) {
+    static function (mixed $links): mixed {
+        if (!is_array($links) || novamira_pro_is_active()) {
             return $links;
         }
         $url = esc_url(NOVAMIRA_PRO_URL . '?utm_source=plugin&utm_medium=plugins_row');

@@ -27,7 +27,7 @@ function register_menu(): void
     );
 }
 
-function enqueue_assets(string $hook): void
+function enqueue_assets(mixed $hook = null): void
 {
     if ($hook !== 'novamira_page_' . PAGE_SLUG) {
         return;

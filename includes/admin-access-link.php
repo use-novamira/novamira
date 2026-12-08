@@ -259,7 +259,7 @@ function novamira_validate_admin_access_payload(array $payload): array|WP_Error
 function novamira_create_admin_access_redirect_response(array $access): WP_REST_Response
 {
     $session_expires_in = $access['session_expires_in'];
-    $expire_session_soon = static fn(int $length): int => $session_expires_in;
+    $expire_session_soon = static fn(mixed $length = null): int => $session_expires_in;
 
     add_filter('auth_cookie_expiration', $expire_session_soon);
     try {

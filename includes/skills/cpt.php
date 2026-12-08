@@ -56,7 +56,9 @@ function register(): void
 
     add_filter(
         'wp_revisions_to_keep',
-        static fn(int $num, \WP_Post $post): int => $post->post_type === POST_TYPE ? 10 : $num,
+        static fn(mixed $num, mixed $post = null): mixed => $post instanceof \WP_Post && $post->post_type === POST_TYPE
+            ? 10
+            : $num,
         accepted_args: 2,
     );
 

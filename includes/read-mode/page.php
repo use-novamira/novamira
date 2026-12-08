@@ -36,7 +36,7 @@ function page_url(): string
     return admin_url('admin.php?page=' . PAGE_SLUG);
 }
 
-function enqueue_page_assets(string $hook): void
+function enqueue_page_assets(mixed $hook = null): void
 {
     if ($hook !== 'novamira_page_' . PAGE_SLUG) {
         return;
