@@ -1154,7 +1154,8 @@ function check_registration(): array
     // Single-use pass so the probe skips the per-IP registration limits: every self-test comes
     // from the server's own address, and counting it would let repeated diagnostics runs trip a
     // rate limit that has nothing to do with the AI clients (they use their own address buckets).
-    $token = wp_generate_password(32, special_chars: false, extra_special_chars: false);
+    // @mago-expect lint:literal-named-argument -- another plugin may replace this function and name its parameters differently.
+    $token = wp_generate_password(32, false);
     set_transient('novamira_oauth_selftest_' . hash('sha256', $token), value: '1', expiration: MINUTE_IN_SECONDS);
     $response = wp_remote_post(rest_url('novamira/v1/oauth/register'), [
         'timeout' => HTTP_TIMEOUT,

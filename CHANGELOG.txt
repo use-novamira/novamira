@@ -1,3 +1,6 @@
+Unreleased
+* Fix: Calls from your AI that change the site now work on sites whose object cache or login plugin replaces WordPress functions with its own versions, where they could stop with an "Unknown named parameter" PHP error.
+
 v2.0.2 - 2026/12/07
 * Tweak: You can now choose how long the AI change history is kept, from 1 to 30 days, in Novamira > AI Activity > Settings.
 * Tweak: The Application password connection method now stays visible on the Configuration page when another plugin has turned Application Passwords off, where it was previously hidden. Selecting it explains what happened, names that plugin when Novamira can tell, and offers OAuth instead.

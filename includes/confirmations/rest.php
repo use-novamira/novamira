@@ -500,7 +500,8 @@ function run_rest_if_approved(array $record): array
     if (in_block_of_many($lead)) {
         // The runs approved with it go first, in the order they were sent.
         drive_block($lead, until: $record['id']);
-        wp_cache_delete(REQUEST_PREFIX . $record['id'], group: 'options');
+        // @mago-expect lint:literal-named-argument -- a cache drop-in may name these parameters differently.
+        wp_cache_delete(REQUEST_PREFIX . $record['id'], 'options');
         return refresh_record(get_request($record['id']) ?? $record);
     }
     $claimed = array_merge($record, ['state' => 'executing', 'started' => time()]);

@@ -388,7 +388,8 @@ function joined_or_withdrawn(array $record, string $key): array|WP_Error
     if (key_value(BLOCK_PREFIX . $lead) === 'open') {
         return $record;
     }
-    wp_cache_delete(REQUEST_PREFIX . $record['id'], group: 'options');
+    // @mago-expect lint:literal-named-argument -- a cache drop-in may name these parameters differently.
+    wp_cache_delete(REQUEST_PREFIX . $record['id'], 'options');
     $fresh = get_request($record['id']) ?? $record;
     if (
         $fresh['state'] !== 'pending_confirmation'

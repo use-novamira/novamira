@@ -54,8 +54,10 @@ function novamira_create_admin_access_token(
         return $redirect_url;
     }
 
-    $token = wp_generate_password(64, special_chars: false, extra_special_chars: false);
-    $nonce = wp_generate_password(32, special_chars: false, extra_special_chars: false);
+    // @mago-expect lint:literal-named-argument -- another plugin may replace this function and name its parameters differently.
+    $token = wp_generate_password(64, false);
+    // @mago-expect lint:literal-named-argument -- another plugin may replace this function and name its parameters differently.
+    $nonce = wp_generate_password(32, false);
     $expires_at = time() + $expires_in;
     $payload = [
         'user_id' => $user_id,
@@ -124,7 +126,8 @@ function novamira_handle_admin_access_exchange(WP_REST_Request $request)
         return $access;
     }
 
-    $login_nonce = wp_generate_password(48, special_chars: false, extra_special_chars: false);
+    // @mago-expect lint:literal-named-argument -- another plugin may replace this function and name its parameters differently.
+    $login_nonce = wp_generate_password(48, false);
     $login_expires_at = min($access['expires_at'], time() + 60);
     $login_payload = [
         'user_id' => $access['user_id'],
@@ -264,7 +267,8 @@ function novamira_create_admin_access_redirect_response(array $access): WP_REST_
     add_filter('auth_cookie_expiration', $expire_session_soon);
     try {
         wp_set_current_user($access['user_id']);
-        wp_set_auth_cookie($access['user_id'], remember: false, secure: is_ssl());
+        // @mago-expect lint:literal-named-argument -- another plugin may replace this function and name its parameters differently.
+        wp_set_auth_cookie($access['user_id'], false, is_ssl());
     } finally {
         remove_filter('auth_cookie_expiration', $expire_session_soon);
     }

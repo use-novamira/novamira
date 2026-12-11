@@ -194,7 +194,8 @@ function stream_wait(string $id, callable $emit, callable $pause, callable $gone
     $elapsed = 0;
     while (!$gone()) {
         // The decision is written by another request: the copy cached in this one would never change.
-        wp_cache_delete(REQUEST_PREFIX . $id, group: 'options');
+        // @mago-expect lint:literal-named-argument -- a cache drop-in may name these parameters differently.
+        wp_cache_delete(REQUEST_PREFIX . $id, 'options');
         $record = get_request($id);
         if ($record === null) {
             $emit(stream_event('done', [
@@ -331,7 +332,8 @@ function await_decision(array $record, int $seconds): array
     while ($record['state'] === 'pending_confirmation' && time() < $until) {
         sleep(2);
         // The decision is written by another request: the copy cached in this one would never change.
-        wp_cache_delete(REQUEST_PREFIX . $record['id'], group: 'options');
+        // @mago-expect lint:literal-named-argument -- a cache drop-in may name these parameters differently.
+        wp_cache_delete(REQUEST_PREFIX . $record['id'], 'options');
         $fresh = get_request($record['id']);
         if ($fresh === null) {
             return $record;

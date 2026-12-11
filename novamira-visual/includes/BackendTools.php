@@ -282,7 +282,7 @@ function call_data(array $params): array|\WP_Error
 
 function ajax_check_permission(): void
 {
-    \check_ajax_referer(action: 'wp_rest', query_arg: 'nonce');
+    \check_ajax_referer('wp_rest', 'nonce');
     if (!check_permission()) {
         \wp_send_json_error([
             'message' => __('You do not have permission to use Novamira Visual backend tools.', domain: 'novamira'),

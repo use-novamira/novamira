@@ -392,7 +392,8 @@ function forget_option_caches(): void
     }
 
     foreach ([OPTION, 'notoptions', 'alloptions'] as $key) {
-        wp_cache_delete($key, group: 'options');
+        // @mago-expect lint:literal-named-argument -- a cache drop-in may name these parameters differently.
+        wp_cache_delete($key, 'options');
     }
 }
 

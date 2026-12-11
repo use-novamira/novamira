@@ -525,7 +525,8 @@ function session_id(?\WP_REST_Request $request = null, ?string $chat = null, ?st
 function session_alive(int $user_id, string $id): bool
 {
     // A concurrent DELETE may have invalidated the map since this PHP request first read it.
-    wp_cache_delete($user_id, group: 'user_meta');
+    // @mago-expect lint:literal-named-argument -- a cache drop-in may name these parameters differently.
+    wp_cache_delete($user_id, 'user_meta');
     return $id !== '' && is_array(SessionManager::get_session($user_id, $id));
 }
 
@@ -1640,7 +1641,8 @@ function transition(array $old, array $new): bool
         return false;
     }
     $changed = $wpdb->query($query);
-    wp_cache_delete(REQUEST_PREFIX . $old['id'], group: 'options');
+    // @mago-expect lint:literal-named-argument -- a cache drop-in may name these parameters differently.
+    wp_cache_delete(REQUEST_PREFIX . $old['id'], 'options');
     return $changed === 1;
 }
 
@@ -1841,7 +1843,8 @@ function poll_request(string $id, McpServer $server, int $wait = 0): CallToolRes
     if ($record['state'] === 'approved' && in_block_of_many($record['block'] ?? $id)) {
         // The calls approved with it run first, in the order they were sent.
         drive_block($record['block'] ?? $id, $server, until: $id);
-        wp_cache_delete(REQUEST_PREFIX . $id, group: 'options');
+        // @mago-expect lint:literal-named-argument -- a cache drop-in may name these parameters differently.
+        wp_cache_delete(REQUEST_PREFIX . $id, 'options');
         $record = refresh_record(get_request($id) ?? $record);
     }
     if ($record['state'] === 'approved' && !in_block_of_many($record['block'] ?? $id)) {

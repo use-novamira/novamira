@@ -511,13 +511,15 @@ function active_cards(array $active): array
 
 function browser_permission(WP_REST_Request $request): bool
 {
-    $cookie_user = wp_validate_auth_cookie('', scheme: 'logged_in');
+    // @mago-expect lint:literal-named-argument -- another plugin may replace this function and name its parameters differently.
+    $cookie_user = wp_validate_auth_cookie('', 'logged_in');
     return (
         $cookie_user !== false
         && $cookie_user > 0
         && $cookie_user === get_current_user_id()
         && novamira_current_user_can_manage()
-        && wp_verify_nonce($request->get_header('X-WP-Nonce') ?? '', action: 'wp_rest') !== false
+        // @mago-expect lint:literal-named-argument -- another plugin may replace this function and name its parameters differently.
+        && wp_verify_nonce($request->get_header('X-WP-Nonce') ?? '', 'wp_rest') !== false
     );
 }
 

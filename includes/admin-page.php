@@ -475,7 +475,9 @@ function novamira_handle_ability_toggle_ajax(): void
         wp_send_json_error(['message' => __('Permission denied.', domain: 'novamira')], status_code: 403);
     }
 
-    if (!check_ajax_referer('novamira_ability_hub_action', query_arg: false, stop: false)) {
+    // @mago-expect lint:literal-named-argument -- another plugin may replace this function and name its parameters differently.
+    // @mago-expect lint:literal-named-argument -- another plugin may replace this function and name its parameters differently.
+    if (!check_ajax_referer('novamira_ability_hub_action', false, false)) {
         wp_send_json_error(['message' => __(
             'Your session expired. Reload the page.',
             domain: 'novamira',
@@ -515,7 +517,9 @@ function novamira_handle_ability_choice_ajax(): void
     if (!novamira_current_user_can_manage()) {
         wp_send_json_error(['message' => __('Permission denied.', domain: 'novamira')], status_code: 403);
     }
-    if (!check_ajax_referer('novamira_ability_hub_action', query_arg: false, stop: false)) {
+    // @mago-expect lint:literal-named-argument -- another plugin may replace this function and name its parameters differently.
+    // @mago-expect lint:literal-named-argument -- another plugin may replace this function and name its parameters differently.
+    if (!check_ajax_referer('novamira_ability_hub_action', false, false)) {
         wp_send_json_error(['message' => __(
             'Your session expired. Reload the page.',
             domain: 'novamira',
