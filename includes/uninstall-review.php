@@ -90,9 +90,10 @@ function novamira_render_uninstall_review_page(): void
                 <h2><?php esc_html_e('Sandbox files', domain: 'novamira'); ?></h2>
                 <p><strong><?php echo esc_html(sprintf(
                     _n(
-                        single: '%d file is present in the Novamira sandbox.',
-                        plural: '%d files are present in the Novamira sandbox.',
-                        number: $sandbox_file_count,
+                        '%d file is present in the Novamira sandbox.',
+                        // @mago-expect lint:literal-named-argument -- the translation template reads the plural by position.
+                        '%d files are present in the Novamira sandbox.',
+                        $sandbox_file_count,
                         domain: 'novamira',
                     ),
                     $sandbox_file_count,
@@ -143,9 +144,10 @@ function novamira_render_uninstall_review_page(): void
                 <?php if ($content_counts['memories'] > 0): ?>
                     <p><strong><?php echo esc_html(sprintf(
                         _n(
-                            single: '%d Novamira Pro memory was found.',
-                            plural: '%d Novamira Pro memories were found.',
-                            number: $content_counts['memories'],
+                            '%d Novamira Pro memory was found.',
+                            // @mago-expect lint:literal-named-argument -- the translation template reads the plural by position.
+                            '%d Novamira Pro memories were found.',
+                            $content_counts['memories'],
                             domain: 'novamira',
                         ),
                         $content_counts['memories'],
@@ -167,9 +169,10 @@ function novamira_render_uninstall_review_page(): void
                 <?php if ($content_counts['user_skills'] > 0): ?>
                     <p><strong><?php echo esc_html(sprintf(
                         _n(
-                            single: '%d user-added skill was found.',
-                            plural: '%d user-added skills were found.',
-                            number: $content_counts['user_skills'],
+                            '%d user-added skill was found.',
+                            // @mago-expect lint:literal-named-argument -- the translation template reads the plural by position.
+                            '%d user-added skills were found.',
+                            $content_counts['user_skills'],
                             domain: 'novamira',
                         ),
                         $content_counts['user_skills'],
@@ -191,9 +194,10 @@ function novamira_render_uninstall_review_page(): void
                 <?php if ($content_counts['chat_sessions'] > 0): ?>
                     <p><strong><?php echo esc_html(sprintf(
                         _n(
-                            single: '%d Novamira Chat session was found.',
-                            plural: '%d Novamira Chat sessions were found.',
-                            number: $content_counts['chat_sessions'],
+                            '%d Novamira Chat session was found.',
+                            // @mago-expect lint:literal-named-argument -- the translation template reads the plural by position.
+                            '%d Novamira Chat sessions were found.',
+                            $content_counts['chat_sessions'],
                             domain: 'novamira',
                         ),
                         $content_counts['chat_sessions'],
@@ -230,9 +234,10 @@ function novamira_render_uninstall_review_page(): void
                             <input type="checkbox" name="delete_application_passwords" value="1" checked>
                             <?php echo esc_html(sprintf(
                                 _n(
-                                    single: 'When Novamira is deleted, revoke %d Novamira Application Password across all users',
-                                    plural: 'When Novamira is deleted, revoke %d Novamira Application Passwords across all users',
-                                    number: $password_count,
+                                    'When Novamira is deleted, revoke %d Novamira Application Password across all users',
+                                    // @mago-expect lint:literal-named-argument -- the translation template reads the plural by position.
+                                    'When Novamira is deleted, revoke %d Novamira Application Passwords across all users',
+                                    $password_count,
                                     domain: 'novamira',
                                 ),
                                 $password_count,

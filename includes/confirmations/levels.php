@@ -130,9 +130,10 @@ function render_level_choice(int $cutoff, string $id): void
                         ); ?>"><?php echo esc_html(sprintf(
                             /* translators: 1: actions this level asks about, 2: all recent actions. */
                             _n(
-                                single: 'Asks about %1$s of %2$s action',
-                                plural: 'Asks about %1$s of %2$s actions',
-                                number: $counts['total'],
+                                'Asks about %1$s of %2$s action',
+                                // @mago-expect lint:literal-named-argument -- the translation template reads the plural by position.
+                                'Asks about %1$s of %2$s actions',
+                                $counts['total'],
                                 domain: 'novamira',
                             ),
                             number_format_i18n($counts['levels'][$level]),

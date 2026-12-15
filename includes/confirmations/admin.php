@@ -72,7 +72,8 @@ function admin_bar_waiting(): array
             'id' => 'novamira-held-emails',
             /* translators: %s: number of emails. */
             'title' => sprintf(
-                _n(single: '%s email held', plural: '%s emails held', number: $emails, domain: 'novamira'),
+                // @mago-expect lint:literal-named-argument -- the translation template reads the plural by position.
+                _n('%s email held', '%s emails held', $emails, domain: 'novamira'),
                 number_format_i18n($emails),
             ),
             'href' => dashboard_url(),
@@ -1137,9 +1138,10 @@ function level_warning(int $waiting): string
     return sprintf(
         /* translators: %s: number of requests. */
         _n(
-            single: 'Saving cancels the %s request waiting for a decision.',
-            plural: 'Saving cancels the %s requests waiting for a decision.',
-            number: $waiting,
+            'Saving cancels the %s request waiting for a decision.',
+            // @mago-expect lint:literal-named-argument -- the translation template reads the plural by position.
+            'Saving cancels the %s requests waiting for a decision.',
+            $waiting,
             domain: 'novamira',
         ),
         number_format_i18n($waiting),

@@ -161,7 +161,8 @@ function retention_text(): string
     $days = retention_days();
     return sprintf(
         /* translators: %d: number of days. */
-        _n(single: '%d day', plural: '%d days', number: $days, domain: 'novamira'),
+        // @mago-expect lint:literal-named-argument -- the translation template reads the plural by position.
+        _n('%d day', '%d days', $days, domain: 'novamira'),
         $days,
     );
 }

@@ -39,6 +39,10 @@ rm "$GIT_LS_FILES"
 # Novamira Chat compiled assets are gitignored, so copy them in explicitly
 rsync -rl --mkpath includes/assets/chat/ "$BUILD_DIR/includes/assets/chat/"
 
+# The translation template is generated, not tracked
+mkdir -p "$BUILD_DIR/languages"
+make pot POT="$BUILD_DIR/languages/$SLUG.pot"
+
 # Novamira Visual compiled assets when present
 if [ -d novamira-visual/dist ]; then
 	rsync -rl --mkpath --include='*.js' --exclude='*' novamira-visual/dist/ "$BUILD_DIR/novamira-visual/dist/"

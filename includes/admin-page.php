@@ -1217,9 +1217,10 @@ function novamira_render_ability_group_action(string $label, array $rows, string
     $confirmation = sprintf(
         /* translators: 1: number of abilities, 2: category or provider label */
         _n(
-            single: 'Disable %1$d ability in %2$s?',
-            plural: 'Disable %1$d abilities in %2$s?',
-            number: count($configurable),
+            'Disable %1$d ability in %2$s?',
+            // @mago-expect lint:literal-named-argument -- the translation template reads the plural by position.
+            'Disable %1$d abilities in %2$s?',
+            count($configurable),
             domain: 'novamira',
         ),
         count($configurable),
@@ -1232,9 +1233,10 @@ function novamira_render_ability_group_action(string $label, array $rows, string
             sprintf(
                 /* translators: %d: number of abilities that cannot be turned off from the Abilities Hub */
                 _n(
-                    single: '%d cannot be turned off here and stays as it is.',
-                    plural: '%d cannot be turned off here and stay as they are.',
-                    number: $left,
+                    '%d cannot be turned off here and stays as it is.',
+                    // @mago-expect lint:literal-named-argument -- the translation template reads the plural by position.
+                    '%d cannot be turned off here and stay as they are.',
+                    $left,
                     domain: 'novamira',
                 ),
                 $left,

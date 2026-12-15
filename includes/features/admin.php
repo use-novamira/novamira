@@ -380,21 +380,13 @@ function feature_confirmation(string $action, string $label, int $affectedFeatur
 
     $relatedFeatures = $action === 'disable'
         ? sprintf(
-            _n(
-                single: '%d dependent feature',
-                plural: '%d dependent features',
-                number: $affectedFeatures,
-                domain: 'novamira',
-            ),
+            // @mago-expect lint:literal-named-argument -- the translation template reads the plural by position.
+            _n('%d dependent feature', '%d dependent features', $affectedFeatures, domain: 'novamira'),
             $affectedFeatures,
         )
         : sprintf(
-            _n(
-                single: '%d required feature',
-                plural: '%d required features',
-                number: $affectedFeatures,
-                domain: 'novamira',
-            ),
+            // @mago-expect lint:literal-named-argument -- the translation template reads the plural by position.
+            _n('%d required feature', '%d required features', $affectedFeatures, domain: 'novamira'),
             $affectedFeatures,
         );
 

@@ -233,9 +233,10 @@ function render_status_details(array $status): void
     <?php if ($ignored > 0): ?>
         <p class="novamira-gm-warning"><?php echo esc_html(sprintf(
             _n(
-                single: '%d entry in the list is not an administrator who can manage Novamira and is ignored.',
-                plural: '%d entries in the list are not administrators who can manage Novamira and are ignored.',
-                number: $ignored,
+                '%d entry in the list is not an administrator who can manage Novamira and is ignored.',
+                // @mago-expect lint:literal-named-argument -- the translation template reads the plural by position.
+                '%d entries in the list are not administrators who can manage Novamira and are ignored.',
+                $ignored,
                 domain: 'novamira',
             ),
             $ignored,

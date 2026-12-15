@@ -498,7 +498,8 @@ function build_upload_notice(array $imported, array $failed): string
     }
     $head = sprintf(
         /* translators: %d: count */
-        _n('%d skill imported.', plural: '%d skills imported.', number: count($imported), domain: 'novamira'),
+        // @mago-expect lint:literal-named-argument -- the translation template reads the plural by position.
+        _n('%d skill imported.', '%d skills imported.', count($imported), domain: 'novamira'),
         count($imported),
     );
     if ($failed === []) {

@@ -54,3 +54,4 @@ __pycache__/
 .claude/
 .agents/
 /vendor-prefixed
+languages/*.pot

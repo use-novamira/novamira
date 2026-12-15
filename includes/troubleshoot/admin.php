@@ -120,9 +120,10 @@ function render_reset_notice(): void
     echo esc_html(sprintf(
         /* translators: %d: number of incomplete registrations that were removed */
         _n(
-            single: 'Registration limits reset. %d incomplete registration was removed. Connect your AI client once now: each further attempt starts filling the limits again.',
-            plural: 'Registration limits reset. %d incomplete registrations were removed. Connect your AI client once now: each further attempt starts filling the limits again.',
-            number: $removed,
+            'Registration limits reset. %d incomplete registration was removed. Connect your AI client once now: each further attempt starts filling the limits again.',
+            // @mago-expect lint:literal-named-argument -- the translation template reads the plural by position.
+            'Registration limits reset. %d incomplete registrations were removed. Connect your AI client once now: each further attempt starts filling the limits again.',
+            $removed,
             domain: 'novamira',
         ),
         $removed,
