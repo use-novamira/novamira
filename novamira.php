@@ -17,6 +17,7 @@ declare(strict_types=1);
  * License: AGPL-3.0-or-later
  * License URI: https://www.gnu.org/licenses/agpl-3.0.html
  * Text Domain: novamira
+ * Domain Path: /languages
  * Copyright: Ovation S.r.l.
  *
  * This program is free software: you can redistribute it and/or modify

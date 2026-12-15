@@ -39,9 +39,12 @@ rm "$GIT_LS_FILES"
 # Novamira Chat compiled assets are gitignored, so copy them in explicitly
 rsync -rl --mkpath includes/assets/chat/ "$BUILD_DIR/includes/assets/chat/"
 
-# The translation template is generated, not tracked
+# The translation template and the compiled translations are generated, not tracked
 mkdir -p "$BUILD_DIR/languages"
 make pot POT="$BUILD_DIR/languages/$SLUG.pot"
+if compgen -G "languages/*.po" >/dev/null; then
+	wp i18n make-mo languages "$BUILD_DIR/languages"
+fi
 
 # Novamira Visual compiled assets when present
 if [ -d novamira-visual/dist ]; then
