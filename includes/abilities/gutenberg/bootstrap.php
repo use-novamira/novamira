@@ -1702,6 +1702,7 @@ function commit_prepared_items(WP_Post $batch, array $prepared_items): array|WP_
         $written_items[] = $item;
     }
 
+    mark_targets_edited($prepared_items);
     foreach ($prepared_items as $item) {
         set_status($item->ID, STATUS_FINALIZED);
         clear_lease($item->ID);
@@ -1718,6 +1719,22 @@ function commit_prepared_items(WP_Post $batch, array $prepared_items): array|WP_
         'done' => true,
         'batch' => shape_batch($fresh_batch),
     ];
+}
+
+/**
+ * The pages a batch wrote were last edited by whoever finalized it: WordPress records that only from its own editor.
+ *
+ * @param list<WP_Post> $items
+ */
+function mark_targets_edited(array $items): void
+{
+    $editor = get_current_user_id();
+    if ($editor <= 0) {
+        return;
+    }
+    foreach ($items as $item) {
+        update_post_meta(meta_int($item->ID, META_TARGET_ID), meta_key: '_edit_last', meta_value: $editor);
+    }
 }
 
 /**

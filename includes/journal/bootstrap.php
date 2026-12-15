@@ -329,12 +329,32 @@ function begin(string $ability, array $call = [], bool $files = false): void
     }
     add_filter('query', __NAMESPACE__ . '\\on_query', PHP_INT_MAX);
     add_effect_filters($state['confirming']);
+    add_action('wp_after_insert_post', __NAMESPACE__ . '\\mark_last_editor', accepted_args: 2);
     /** @var bool $registered */
     static $registered = false;
     if (!$registered) {
         $registered = true;
         register_shutdown_function(__NAMESPACE__ . '\\on_shutdown');
     }
+}
+
+/**
+ * A post saved while the AI works was last edited by the user it works for: WordPress records that only from its own
+ * editor, so "Last edited by" would keep naming whoever saved the post by hand before.
+ *
+ * @param mixed $post_id
+ * @param mixed $post
+ */
+function mark_last_editor($post_id, $post): void
+{
+    $user = state()['user_id'];
+    if (!is_int($post_id) || !$post instanceof \WP_Post || $user <= 0) {
+        return;
+    }
+    if (in_array($post->post_type, TECHNICAL_POST_TYPES, strict: true)) {
+        return;
+    }
+    update_post_meta($post_id, meta_key: '_edit_last', meta_value: $user);
 }
 
 /**
@@ -437,6 +457,7 @@ function finish(string $outcome): array
 {
     flush_pending();
     remove_filter('query', __NAMESPACE__ . '\\on_query', PHP_INT_MAX);
+    remove_action('wp_after_insert_post', __NAMESPACE__ . '\\mark_last_editor');
     remove_filter('pre_wp_mail', __NAMESPACE__ . '\\hold_mail', PHP_INT_MAX);
     remove_filter('schedule_event', __NAMESPACE__ . '\\mark_event', PHP_INT_MAX);
     remove_filter('pre_wp_mail', __NAMESPACE__ . '\\count_mail', PHP_INT_MAX);

@@ -671,4 +671,9 @@ final class JournalMysqlTest extends TestCase
     {
         self::assertSame(['changed_rows' => ['wp_wide' => 1], 'unverified' => 0], self::$result['wide_table']);
     }
+
+    public function testAPostSavedDuringACallIsMarkedAsLastEditedByItsUser(): void
+    {
+        self::assertSame([[42, '_edit_last', 1]], self::$result['last_editor']);
+    }
 }

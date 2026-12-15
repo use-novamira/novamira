@@ -183,6 +183,19 @@ function remove_filter(string $hook, callable|string $callback, int $priority = 
     }
     return true;
 }
+function remove_action(string $hook, callable|string $callback, int $priority = 10): bool
+{
+    return remove_filter($hook, $callback, $priority);
+}
+function update_post_meta(int $post_id, string $meta_key, mixed $meta_value): bool
+{
+    $GLOBALS['post_meta_written'][] = [$post_id, $meta_key, $meta_value];
+    return true;
+}
+final class WP_Post
+{
+    public function __construct(public string $post_type = 'page') {}
+}
 function apply_filters(string $hook, mixed $value, mixed ...$args): mixed
 {
     $callbacks = $GLOBALS['filters'][$hook] ?? [];
@@ -1579,5 +1592,17 @@ $wpdb->query('UPDATE wp_wide SET c1 = 8 WHERE id = 1');
 $wide_summary = J\end_tool_call([], [], 'mcp-adapter-execute-ability')['novamira_journal'];
 $out['wide_table'] = ['changed_rows' => $wide_summary['changed_rows'], 'unverified' => $wide_summary['unverified_writes']];
 $mysqli->query('DROP TABLE wp_wide');
+
+// A post saved while the AI works is marked as last edited by the user it works for; revisions and saves outside a
+// call are left alone.
+$GLOBALS['post_meta_written'] = [];
+$GLOBALS['session'] = 'session-editor';
+do_action('wp_after_insert_post', 41, new WP_Post('page'));
+J\begin_tool_call(['ability_name' => 'novamira/execute-php'], 'mcp-adapter-execute-ability');
+do_action('wp_after_insert_post', 42, new WP_Post('page'));
+do_action('wp_after_insert_post', 43, new WP_Post('revision'));
+J\end_tool_call([], [], 'mcp-adapter-execute-ability');
+do_action('wp_after_insert_post', 44, new WP_Post('page'));
+$out['last_editor'] = $GLOBALS['post_meta_written'];
 
 echo json_encode($out);
