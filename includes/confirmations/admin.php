@@ -295,6 +295,10 @@ function script_strings(): array
     return [
         'offline' => __('Disconnected. Reconnecting…', domain: 'novamira'),
         'online' => __('Connected.', domain: 'novamira'),
+        'sessionRefused' => __(
+            'Your WordPress session expired or access was denied. Log in again, then reload this page.',
+            domain: 'novamira',
+        ),
         'requestGone' => __('This request is no longer waiting: look for it in Change History.', domain: 'novamira'),
         'empty' => __('All clear. Nothing is waiting for you.', domain: 'novamira'),
         'emptySkipped' => __('Approvals are skipped, so nothing waits here.', domain: 'novamira'),

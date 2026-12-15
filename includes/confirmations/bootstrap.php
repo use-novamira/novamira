@@ -37,6 +37,9 @@ const HEARTBEAT_TRANSIENT = 'novamira_confirmation_heartbeat';
 
 const HEARTBEAT_WINDOW = 45;
 
+/** The page reports in every few seconds; presence is written again only when it is at least this old. */
+const HEARTBEAT_WRITE_GAP = 15;
+
 const STATUS_TOOL = 'novamira-confirmation-status';
 
 /** How many held status calls a client with no shell makes before it stops: about five minutes of waiting. */
@@ -220,6 +223,9 @@ function record_heartbeat(int $user_id): void
         return;
     }
     $users = heartbeats();
+    if (($users[$user_id] ?? 0) > (time() - HEARTBEAT_WRITE_GAP)) {
+        return;
+    }
     $users[$user_id] = time();
     set_transient(HEARTBEAT_TRANSIENT, ['users' => $users], expiration: 60);
 }

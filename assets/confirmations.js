@@ -156,6 +156,26 @@
     let page = 1;
     let stopped = false;
     let timer;
+    // The page asks often while someone looks at it, less often in a background tab, and more slowly after each
+    // failure. A refused session ends it: only a reload gives the page a new one.
+    const VISIBLE_DELAY = 3000;
+    const HIDDEN_DELAY = 10000;
+    const LONGEST_DELAY = 60000;
+    let failures = 0;
+    let refused = false;
+    let asking = false;
+
+    function sessionRefused(error) {
+        if (!error) return false;
+        const status = Number(error.data && error.data.status);
+        return status === 401 || status === 403
+            || ['rest_forbidden', 'rest_cookie_invalid_nonce', 'rest_not_logged_in'].includes(error.code);
+    }
+
+    function nextDelay() {
+        const usual = document.hidden ? HIDDEN_DELAY : VISIBLE_DELAY;
+        return failures === 0 ? usual : Math.min(LONGEST_DELAY, Math.max(usual, VISIBLE_DELAY * 2 ** failures));
+    }
     let justRan = false;
     const linked = new URLSearchParams(window.location.search).get('request');
     let linkedHandled = !linked;
@@ -588,8 +608,24 @@
 
     async function refresh() {
         const requestedPage = page;
+        let data;
         try {
-            const data = await wp.apiFetch({ path: `${path}/runtime`, method: 'POST', data: { view, page: requestedPage } });
+            data = await wp.apiFetch({ path: `${path}/runtime`, method: 'POST', data: { view, page: requestedPage } });
+            failures = 0;
+        } catch (error) {
+            refused = sessionRefused(error);
+            if (refused) {
+                stopped = true;
+                clearTimeout(timer);
+            } else {
+                failures += 1;
+            }
+            if (!connection) return;
+            connection.textContent = refused ? strings.sessionRefused : `${strings.offline} ${error.message || ''}`;
+            connection.classList.add('is-off');
+            return;
+        }
+        try {
             if (page !== requestedPage) return;
             // Nothing to say while connected: the bar speaks only when the page lost the site.
             if (connection) {
@@ -627,11 +663,20 @@
     }
 
     async function tick() {
-        await refresh();
-        if (!stopped) timer = setTimeout(tick, 3000);
+        if (asking) return;
+        asking = true;
+        clearTimeout(timer);
+        try {
+            await refresh();
+        } finally {
+            asking = false;
+        }
+        if (!stopped) timer = setTimeout(tick, nextDelay());
     }
 
     window.addEventListener('pagehide', () => { stopped = true; clearTimeout(timer); });
-    window.addEventListener('pageshow', (event) => { if (event.persisted) { stopped = false; tick(); } });
+    window.addEventListener('pageshow', (event) => { if (event.persisted && !refused) { stopped = false; tick(); } });
+    // Back in front: show what waits now, without the rest of a background wait.
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && !stopped) tick(); });
     tick();
 })();
