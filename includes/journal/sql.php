@@ -39,6 +39,9 @@ const SECRET_PLACEHOLDER = '[redacted]';
 /** How many rows a write holding the placeholder has read one by one, at most. */
 const PLACEHOLDER_ROWS = 200;
 
+/** How many terms the measuring query adds together in one group. */
+const SUM_GROUP = 50;
+
 const READ_KEYWORDS = [
     'select',
     'show',
@@ -686,7 +689,7 @@ function measure_rows(Statement $statement, Expression $target, int $limit): ?ar
     );
     $rows = own_rows(
         'SELECT COUNT(*) AS n, COALESCE(SUM(b), 0) AS total, COALESCE(MAX(b), 0) AS largest FROM ('
-        . matching_sql($statement, $target, $limit, columns: implode(' + ', $lengths) . ' AS b')
+        . matching_sql($statement, $target, $limit, columns: sum_sql($lengths) . ' AS b')
         . ') AS novamira_size',
     );
     if ($rows === null || $rows === []) {
@@ -697,6 +700,20 @@ function measure_rows(Statement $statement, Expression $target, int $limit): ?ar
         'bytes' => (int) ($rows[0]['total'] ?? 0),
         'largest' => (int) ($rows[0]['largest'] ?? 0),
     ];
+}
+
+/**
+ * The sum of many SQL terms, added in groups: one long chain of additions nests as deep as it has terms, and on a
+ * table with hundreds of columns the database refuses it.
+ *
+ * @param list<string> $terms
+ */
+function sum_sql(array $terms): string
+{
+    return implode(' + ', array_map(
+        static fn(array $group): string => '(' . implode(' + ', $group) . ')',
+        array_chunk($terms, length: SUM_GROUP),
+    ));
 }
 
 /**

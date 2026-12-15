@@ -1,6 +1,7 @@
 Unreleased
 * Tweak: On sites where WordPress is not in English, your AI is now asked to write what an approval card says about a call in your WordPress language.
 * Tweak: Novamira now includes a translation template, languages/novamira.pot, and reads translations from its languages folder as well as from wp-content/languages/plugins.
+* Fix: The AI change history now saves the previous values of rows in tables with hundreds of columns, where the database could refuse the size check with a "Thread stack overrun" error and the change ran without them.
 
 v2.0.3 - 2026/12/11
 * Fix: Calls from your AI that change the site now work on sites whose object cache or login plugin replaces WordPress functions with its own versions, where they could stop with an "Unknown named parameter" PHP error.

@@ -1568,4 +1568,16 @@ $out['call_words'] = [
     [J\describe_operation($approved, '')['says'], J\describe_operation($approved, '')['approved_by']],
 ];
 
+// A table with hundreds of columns: the size of its rows is still measured, so their previous values are saved.
+$wide = implode(', ', array_map(static fn(int $i): string => "c{$i} TINYINT", range(1, 814)));
+$mysqli->query('DROP TABLE IF EXISTS wp_wide');
+$mysqli->query("CREATE TABLE wp_wide (id INT PRIMARY KEY, {$wide}) ENGINE=MyISAM");
+$mysqli->query('INSERT INTO wp_wide (id, c1, c814) VALUES (1, 7, 9)');
+$GLOBALS['session'] = 'session-wide';
+J\begin_tool_call(['ability_name' => 'novamira/execute-php'], 'mcp-adapter-execute-ability');
+$wpdb->query('UPDATE wp_wide SET c1 = 8 WHERE id = 1');
+$wide_summary = J\end_tool_call([], [], 'mcp-adapter-execute-ability')['novamira_journal'];
+$out['wide_table'] = ['changed_rows' => $wide_summary['changed_rows'], 'unverified' => $wide_summary['unverified_writes']];
+$mysqli->query('DROP TABLE wp_wide');
+
 echo json_encode($out);

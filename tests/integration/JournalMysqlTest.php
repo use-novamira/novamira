@@ -666,4 +666,9 @@ final class JournalMysqlTest extends TestCase
             ['Adds the words_two setting, as approved.', 'Ada'],
         ], self::$result['call_words']);
     }
+
+    public function testAWriteOnATableWithHundredsOfColumnsKeepsItsPreviousValues(): void
+    {
+        self::assertSame(['changed_rows' => ['wp_wide' => 1], 'unverified' => 0], self::$result['wide_table']);
+    }
 }
