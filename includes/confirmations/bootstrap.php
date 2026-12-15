@@ -256,6 +256,21 @@ function scoring_rules(): string
     ]));
 }
 
+/**
+ * The language the summary and details are written in: the one WordPress shows this user, when it is not English.
+ */
+function review_language_line(): string
+{
+    $locale = get_user_locale();
+    if ($locale === '' || str_starts_with($locale, 'en')) {
+        return '';
+    }
+    return (
+        "Write review.summary and review.details in the language of this WordPress user (locale {$locale}): the "
+        . 'approval card is shown in that language. '
+    );
+}
+
 function scoring_instructions(): string
 {
     $cutoff = settings()['cutoff'];
@@ -269,7 +284,9 @@ function scoring_instructions(): string
             . 'changes and naming what it touches (a page, a plugin, a file, a setting). People read it on approval cards '
             . "and in the AI change history. At or above the cutoff ({$cutoff}), review.details (at most 1500 characters) "
             . 'only for what the summary does not say, such as what could go wrong and how to undo it; leave it out '
-            . 'rather than repeat the summary. For another plugin\'s ability, rate what its '
+            . 'rather than repeat the summary. '
+            . review_language_line()
+            . 'For another plugin\'s ability, rate what its '
             . 'description says it does: Novamira does not check its code. Add review.call_id, a new random id for each '
             . 'action: after a timeout send the identical call with the same id and you get the first result, not a '
             . 'second run. create-admin-access-link always asks; Novamira\'s reads, discovery, ability-info and '

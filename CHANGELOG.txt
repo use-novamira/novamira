@@ -1,3 +1,6 @@
+Unreleased
+* Tweak: On sites where WordPress is not in English, your AI is now asked to write what an approval card says about a call in your WordPress language.
+
 v2.0.3 - 2026/12/11
 * Fix: Calls from your AI that change the site now work on sites whose object cache or login plugin replaces WordPress functions with its own versions, where they could stop with an "Unknown named parameter" PHP error.
 * Fix: Requests to the site now complete when another plugin checks post revisions without a post or passes an unexpected value to some WordPress hooks, where they could stop with a PHP error.

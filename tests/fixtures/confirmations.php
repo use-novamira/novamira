@@ -172,6 +172,7 @@ function is_wp_error(mixed $value): bool { return $value instanceof WP_Error; }
 function admin_url(string $path): string { return 'https://example.test/wp-admin/' . $path; }
 function did_action(string $hook): int { return 0; }
 function wp_set_current_user(int $id): void { $GLOBALS['user_id'] = $id; }
+function get_user_locale(): string { return $GLOBALS['user_locale'] ?? 'en_US'; }
 function rest_url(string $path): string { return 'https://example.test/wp-json/' . $path; }
 function home_url(): string { return 'https://shop.example.test'; }
 function site_url(): string { return 'https://shop.example.test'; }
@@ -2042,6 +2043,10 @@ $out['instructions_say'] = [
     'no_browser_approval' => str_contains(C\scoring_instructions(), 'Never approve or reject requests on the AI Activity page'),
     'eval_refused' => str_contains(C\scoring_instructions(), 'it refuses eval and create_function'),
 ];
+$out['review_language'] = ['english' => C\review_language_line()];
+$GLOBALS['user_locale'] = 'nl_NL';
+$out['review_language']['dutch'] = str_contains(C\scoring_instructions(), 'in the language of this WordPress user (locale nl_NL)');
+unset($GLOBALS['user_locale']);
 $out['code_as_text'] = [
     'eval_refused' => C\is_forbidden($code_call('eval("echo 1;");')),
     'create_function_refused' => C\is_forbidden($code_call('$f = create_function("", "return 1;");')),

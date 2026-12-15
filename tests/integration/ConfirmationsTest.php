@@ -999,6 +999,7 @@ final class ConfirmationsTest extends TestCase
     public function testInstructionsKeepTheAiOffTheApprovalPage(): void
     {
         self::assertSame(['no_browser_approval' => true, 'eval_refused' => true], self::$result['instructions_say']);
+        self::assertSame(['english' => '', 'dutch' => true], self::$result['review_language']);
     }
     public function testCodeGivenAsTextIsRefusedInsideExecutePhpOnly(): void
     {
