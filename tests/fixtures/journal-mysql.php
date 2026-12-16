@@ -20,7 +20,7 @@ function wp_timezone(): DateTimeZone { return new DateTimeZone('Europe/Rome'); }
 define('DB_NAME', $database);
 mysqli_report(MYSQLI_REPORT_OFF);
 
-$GLOBALS['filters'] = [];
+$GLOBALS['wp_filter'] = [];
 $GLOBALS['options'] = [];
 $GLOBALS['mails_sent'] = [];
 $GLOBALS['session'] = 'session-a';
@@ -75,6 +75,12 @@ class wpdb
 
     public function esc_like(string $text): string { return addcslashes($text, '_%\\'); }
     public function get_charset_collate(): string { return 'DEFAULT CHARSET=utf8mb4'; }
+
+    /** As in WordPress, where $wpdb restores on the `query` filter the "%" its prepare() replaced. */
+    public function remove_placeholder_escape(string $query): string
+    {
+        return str_replace('{percent}', '%', $query);
+    }
 
     public function query(string $query): int|bool
     {
@@ -167,7 +173,7 @@ function number_format_i18n(float|int $number): string
 
 function add_filter(string $hook, callable|string $callback, int $priority = 10, int $accepted_args = 1): bool
 {
-    $GLOBALS['filters'][$hook][$priority][] = [$callback, $accepted_args];
+    $GLOBALS['wp_filter'][$hook][$priority][] = [$callback, $accepted_args];
     return true;
 }
 function add_action(string $hook, callable|string $callback, int $priority = 10, int $accepted_args = 1): bool
@@ -176,9 +182,9 @@ function add_action(string $hook, callable|string $callback, int $priority = 10,
 }
 function remove_filter(string $hook, callable|string $callback, int $priority = 10): bool
 {
-    foreach ($GLOBALS['filters'][$hook][$priority] ?? [] as $i => [$registered]) {
+    foreach ($GLOBALS['wp_filter'][$hook][$priority] ?? [] as $i => [$registered]) {
         if ($registered === $callback) {
-            unset($GLOBALS['filters'][$hook][$priority][$i]);
+            unset($GLOBALS['wp_filter'][$hook][$priority][$i]);
         }
     }
     return true;
@@ -198,7 +204,7 @@ final class WP_Post
 }
 function apply_filters(string $hook, mixed $value, mixed ...$args): mixed
 {
-    $callbacks = $GLOBALS['filters'][$hook] ?? [];
+    $callbacks = $GLOBALS['wp_filter'][$hook] ?? [];
     ksort($callbacks);
     foreach ($callbacks as $list) {
         foreach ($list as [$callback, $count]) {
@@ -209,7 +215,7 @@ function apply_filters(string $hook, mixed $value, mixed ...$args): mixed
 }
 function do_action(string $hook, mixed ...$args): void
 {
-    $callbacks = $GLOBALS['filters'][$hook] ?? [];
+    $callbacks = $GLOBALS['wp_filter'][$hook] ?? [];
     ksort($callbacks);
     $GLOBALS['current_filter'][] = $hook;
     foreach ($callbacks as $list) {
@@ -261,6 +267,7 @@ PHP);
 $mysqli = new mysqli($host, $user, $password, $database, (int) $port);
 $GLOBALS['wpdb'] = new wpdb($mysqli);
 $wpdb = $GLOBALS['wpdb'];
+add_filter('query', [$wpdb, 'remove_placeholder_escape'], 0);
 
 require $root . '/vendor/autoload.php';
 require $root . '/includes/confirmations/wp-cli-check.php';
@@ -330,7 +337,12 @@ $out['summary'] = [
     'held_emails' => $summary['held_emails'],
     'sent_requests' => $summary['sent_requests'],
 ];
-$out['filter_removed'] = empty(array_filter($GLOBALS['filters']['query'] ?? [], static fn($list) => $list !== []));
+// $wpdb's own callback stays on the filter, as in WordPress: only the journal's has to be gone.
+$out['filter_removed'] = !in_array(
+    'Novamira\\Journal\\on_query',
+    array_column(array_merge(...array_values($GLOBALS['wp_filter']['query'] ?? [])), 0),
+    true,
+);
 $after = snapshot($mysqli);
 $out['changed_on_site'] = $after !== $before;
 $out['transient_changed'] = $mysqli->query("SELECT option_value FROM wp_options WHERE option_name = '_transient_x'")->fetch_row()[0];
@@ -1564,7 +1576,7 @@ J\begin_tool_call(['ability_name' => 'novamira/execute-php'], 'mcp-adapter-execu
 $wpdb->query("UPDATE wp_options SET option_value = 'a long plain value, nothing hidden' WHERE option_name = 'blogname'");
 J\end_tool_call([], [], 'mcp-adapter-execute-ability');
 $out['big_plain_ran'] = $blogname() === 'a long plain value, nothing hidden';
-unset($GLOBALS['filters']['novamira_journal_max_parse_bytes']);
+unset($GLOBALS['wp_filter']['novamira_journal_max_parse_bytes']);
 
 // Each call keeps what the AI said it changes, and who approved it when a person did, with the words of the card.
 $GLOBALS['session'] = 'session-words';
@@ -1604,5 +1616,33 @@ do_action('wp_after_insert_post', 43, new WP_Post('revision'));
 J\end_tool_call([], [], 'mcp-adapter-execute-ability');
 do_action('wp_after_insert_post', 44, new WP_Post('page'));
 $out['last_editor'] = $GLOBALS['post_meta_written'];
+
+// Another plugin watching writes on the `query` filter sees each statement of the AI's code once, in the order it
+// runs, and none of the statements the history makes for itself.
+$GLOBALS['watched_writes'] = [];
+$watch = static function (string $query): string {
+    if (preg_match('/^\s*(INSERT|UPDATE|DELETE)\b.*?\b(wp_\w+)/is', $query, $found) === 1) {
+        $GLOBALS['watched_writes'][] = strtoupper($found[1]) . ' ' . $found[2];
+    }
+    return $query;
+};
+add_filter('query', $watch, PHP_INT_MAX);
+$GLOBALS['session'] = 'session-watched';
+J\begin_tool_call(['ability_name' => 'novamira/execute-php'], 'mcp-adapter-execute-ability');
+$wpdb->query("UPDATE wp_options SET option_value = 'Watched' WHERE option_name = 'blogname'");
+$wpdb->query("INSERT INTO wp_options (option_name, option_value, autoload) VALUES ('watched', '1', 'off')");
+$wpdb->query("DELETE FROM wp_options WHERE option_name = 'watched'");
+// A value with the placeholder $wpdb leaves for a "%" until the `query` filter: the history saves it as "%".
+$mysqli->query("INSERT INTO wp_options (option_name, option_value, autoload) VALUES ('percent', 'width: 100{percent}', 'off')");
+$wpdb->query("UPDATE wp_options SET option_value = 'none' WHERE option_name = 'percent'");
+$watched = J\end_tool_call([], [], 'mcp-adapter-execute-ability')['novamira_journal'];
+remove_filter('query', $watch, PHP_INT_MAX);
+$saved = $mysqli->query("SELECT old_value FROM wp_novamira_journal WHERE execution = '{$watched['execution_id']}' AND kind = 'update' ORDER BY id DESC LIMIT 1")->fetch_row()[0] ?? '';
+$out['watched'] = [
+    'seen' => $GLOBALS['watched_writes'],
+    'changed' => $watched['changed_rows'],
+    'saved_percent' => json_decode((string) $saved, true)['option_value'] ?? null,
+];
+$mysqli->query("DELETE FROM wp_options WHERE option_name = 'percent'");
 
 echo json_encode($out);

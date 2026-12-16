@@ -83,6 +83,54 @@ function &kept_results(): array
 }
 
 /**
+ * The callbacks of the `query` filter, set aside while the journal runs queries of its own.
+ *
+ * @return array{held: bool, callbacks: mixed}
+ */
+function &kept_query_filters(): array
+{
+    /** @var array{held: bool, callbacks: mixed} $kept */
+    static $kept = ['held' => false, 'callbacks' => null];
+    return $kept;
+}
+
+/**
+ * Keep the journal's own queries out of the `query` filter. The journal saves previous values from inside that
+ * filter, after other plugins have seen an UPDATE or DELETE and before it runs: a plugin that records statements
+ * from the filter would see the journal's INSERT in between and take it for the statement about to run. Only
+ * $wpdb's own callback stays on the filter meanwhile.
+ */
+function suspend_query_filters(): void
+{
+    // @mago-expect lint:no-global -- WordPress keeps its hooks in this global.
+    global $wp_filter;
+    $kept = &kept_query_filters();
+    if ($kept['held'] || !is_array($wp_filter) || !array_key_exists('query', $wp_filter)) {
+        return;
+    }
+    $kept = ['held' => true, 'callbacks' => $wp_filter['query']];
+    unset($wp_filter['query']);
+    // $wpdb finishes its own prepared statements on this filter: without it a "%" in a saved value would be
+    // stored as the placeholder $wpdb puts in its place.
+    $wpdb = db();
+    if (method_exists($wpdb, 'remove_placeholder_escape')) {
+        add_filter('query', [$wpdb, 'remove_placeholder_escape'], priority: 0);
+    }
+}
+
+function resume_query_filters(): void
+{
+    // @mago-expect lint:no-global -- WordPress keeps its hooks in this global.
+    global $wp_filter;
+    $kept = &kept_query_filters();
+    if (!$kept['held'] || !is_array($wp_filter)) {
+        return;
+    }
+    $wp_filter['query'] = $kept['callbacks'];
+    $kept = ['held' => false, 'callbacks' => null];
+}
+
+/**
  * Mark the queries that follow as the journal's own. Returns the previous mark for leave_internal(). What $wpdb
  * reports about the last query of the AI's code is put back afterwards, so its code never reads the journal's
  * results, whenever the journal runs (holding an email between its query and its check of rows_affected).
@@ -98,6 +146,7 @@ function enter_internal(): bool
         foreach (WPDB_RESULT_FIELDS as $field) {
             $kept[$field] = $wpdb->{$field};
         }
+        suspend_query_filters();
     }
     return $previous;
 }
@@ -108,6 +157,7 @@ function leave_internal(bool $previous): void
     $state = &state();
     $state['internal'] = $previous;
     if (!$previous) {
+        resume_query_filters();
         $wpdb = db();
         $kept = &kept_results();
         // @mago-expect analysis:mixed-assignment -- Whatever $wpdb held is put back as it was.

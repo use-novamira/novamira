@@ -676,4 +676,24 @@ final class JournalMysqlTest extends TestCase
     {
         self::assertSame([[42, '_edit_last', 1]], self::$result['last_editor']);
     }
+
+    /**
+     * A plugin that records writes from the `query` filter must see the AI's statements as they run. The rows the
+     * history writes to save previous values come between an UPDATE or DELETE passing the filter and running, so
+     * they are kept out of other plugins' filters.
+     */
+    public function testOtherPluginsSeeOnlyTheStatementsOfTheAisCode(): void
+    {
+        self::assertSame(
+            ['UPDATE wp_options', 'INSERT wp_options', 'DELETE wp_options', 'UPDATE wp_options'],
+            self::$result['watched']['seen'],
+        );
+        self::assertArrayHasKey('wp_options', self::$result['watched']['changed']);
+    }
+
+    /** $wpdb's own callback stays on the filter, so the history stores a "%" and not $wpdb's placeholder for it. */
+    public function testTheHistoryStillStoresAPercentSignAsItIs(): void
+    {
+        self::assertSame('width: 100%', self::$result['watched']['saved_percent']);
+    }
 }
