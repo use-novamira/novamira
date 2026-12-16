@@ -48,6 +48,9 @@ function run_all(?string $method = null): array
 
     $abilities = check_abilities();
     $results[] = $abilities;
+    $results[] = $abilities['status'] === 'ok'
+        ? check_own_abilities()
+        : skipped('own_abilities', __('Novamira abilities', domain: 'novamira'), $abilities);
 
     $transport = check_transport();
     $results[] = $transport;
@@ -128,6 +131,71 @@ function check_abilities(): array
             'Turn on AI Abilities in Step 1 of the Configuration page, then run these checks again.',
             domain: 'novamira',
         ),
+    );
+}
+
+/**
+ * The abilities every AI client needs from Novamira, in read mode too: neither the Features screen nor the
+ * Abilities Hub can turn them off, so one that is missing was removed or never registered.
+ */
+const REQUIRED_ABILITIES = [
+    'novamira/agent-context',
+    'novamira/skill-get',
+    'novamira-mcp-adapter/discover-abilities',
+    'novamira-mcp-adapter/get-ability-info',
+    'novamira-mcp-adapter/execute-ability',
+];
+
+/**
+ * Whether Novamira's own abilities are in the WordPress abilities registry. AI Abilities can be turned on,
+ * with the MCP endpoints registered, while another plugin removes or changes what Novamira registers: the
+ * client then connects and finds no Novamira tools, and nothing on the client side can fix that.
+ *
+ * @return array{id: string, status: string, label: string, message: string, remedy: string, action: string, copy: string}
+ */
+function check_own_abilities(): array
+{
+    $label = __('Novamira abilities', domain: 'novamira');
+    // In read mode the registry is swept when a surface is entered: sweep it here too, so the check sees
+    // what an AI client would.
+    if (function_exists('novamira_enforce_read_mode_registry')) {
+        \novamira_enforce_read_mode_registry();
+    }
+    $missing = [];
+    foreach (REQUIRED_ABILITIES as $name) {
+        if (function_exists('wp_has_ability') && \wp_has_ability($name)) {
+            continue;
+        }
+        $missing[] = $name;
+    }
+    if ($missing === []) {
+        return ok(
+            'own_abilities',
+            $label,
+            __('The abilities every AI client needs from Novamira are registered.', domain: 'novamira'),
+        );
+    }
+
+    return fail(
+        'own_abilities',
+        $label,
+        sprintf(
+            /* translators: %s: comma-separated list of ability names */
+            __(
+                'AI Abilities are turned on, but these Novamira abilities are missing from the WordPress abilities registry: %s. An AI client can connect and still find no Novamira tools. The cause is on this site, not in the client.',
+                domain: 'novamira',
+            ),
+            implode(', ', $missing),
+        ),
+        function_exists('novamira_is_read_mode') && \novamira_is_read_mode()
+            ? __(
+                'Read Mode is on. Turn it off under Novamira > Read Mode and run these checks again: if this check then passes, another plugin is changing the abilities Novamira registers. Send this report to Novamira support and name the plugins you installed or updated recently.',
+                domain: 'novamira',
+            )
+            : __(
+                'Another plugin is removing the abilities Novamira registers, or stopping them from registering. Turn off the plugins you installed or updated recently, one at a time, and run these checks again. Send this report to Novamira support and name those plugins.',
+                domain: 'novamira',
+            ),
     );
 }
 

@@ -324,6 +324,36 @@ namespace {
             test_register_all();
             return test_policy_result() + ['allowed' => novamira_read_mode_allowed_abilities()];
         })(),
+        'wrapped-on', 'wrapped-off' => (static function () use ($scenario): array {
+            test_read_mode($scenario === 'wrapped-on');
+            // Another plugin wraps the callbacks of every Ability in its own closure, before read mode's guard runs.
+            add_filter('wp_register_ability_args', static function (array $args): array {
+                foreach (['permission_callback', 'execute_callback'] as $key) {
+                    if (!is_callable($args[$key] ?? null)) {
+                        continue;
+                    }
+                    $callback = $args[$key];
+                    $args[$key] = static fn(mixed ...$arguments): mixed => $callback(...$arguments);
+                }
+                return $args;
+            });
+            novamira_register_read_mode_hooks();
+            test_register_all();
+            $callbacks = [];
+            foreach (['novamira/read-query', 'acme/report'] as $name) {
+                $ability = wp_get_ability($name);
+                $found = $ability === null ? null : novamira_read_mode_ability_callbacks($ability);
+                $permission = $found['permission'] ?? null;
+                if ($permission instanceof \Novamira\ReadMode\PermissionGuard) {
+                    $permission = $permission->wrapped_callback();
+                }
+                $callbacks[$name] = array_map(
+                    static fn(mixed $callback): mixed => $callback instanceof \Closure ? 'closure' : $callback,
+                    ['execute' => $found['execute'] ?? null, 'permission' => $permission],
+                );
+            }
+            return test_policy_result() + ['callbacks' => $callbacks];
+        })(),
         'policy-on-with-rule' => (static function (): array {
             test_read_mode(true);
             // One of the abilities Pro adds is one the administrator chooses; the other is required.

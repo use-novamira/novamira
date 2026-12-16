@@ -460,6 +460,8 @@ function novamira_read_mode_guard_ability_args(mixed $args, mixed $ability_name)
         return $args;
     }
 
+    $args = novamira_read_mode_own_callbacks($args, $ability_name);
+
     /** @var mixed $permission_callback */
     $permission_callback = $args['permission_callback'] ?? null;
     if (!is_callable($permission_callback) || $permission_callback instanceof \Novamira\ReadMode\PermissionGuard) {
@@ -477,6 +479,44 @@ function novamira_read_mode_guard_ability_args(mixed $args, mixed $ability_name)
         ($args['ability_class'] ?? WP_Ability::class) !== WP_Ability::class,
         is_array($annotations) && ($annotations['readonly'] ?? null) === true,
     );
+
+    return $args;
+}
+
+/**
+ * In read mode, register an allowlisted Ability with the callbacks the allowlist names, whatever earlier
+ * filters put in their place.
+ *
+ * Another plugin may wrap the callbacks of every Ability in a closure of its own, for example to know
+ * which Ability is running. Read mode cannot tell what such a closure does, so it would not recognise the
+ * Ability and would remove it. The allowlist already says which callbacks a name stands for: read mode
+ * runs those and nothing around them. Outside read mode, and for every name not on the allowlist, the
+ * arguments are left as registered.
+ *
+ * @param array<array-key, mixed> $args
+ * @return array<array-key, mixed>
+ */
+function novamira_read_mode_own_callbacks(array $args, string $ability_name): array
+{
+    if (!novamira_is_read_mode()) {
+        return $args;
+    }
+
+    $trusted = novamira_read_mode_trusted_abilities()[$ability_name] ?? null;
+    if ($trusted === null) {
+        return $args;
+    }
+
+    // A name the allowlist gives no callable for is left as registered: the identity check then decides.
+    foreach ([
+        'execute_callback' => $trusted['execute'],
+        'permission_callback' => $trusted['permission'],
+    ] as $key => $own) {
+        if (!is_callable($own)) {
+            continue;
+        }
+        $args[$key] = $own;
+    }
 
     return $args;
 }

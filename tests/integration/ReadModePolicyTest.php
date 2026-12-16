@@ -147,6 +147,34 @@ final class ReadModePolicyTest extends TestCase
     }
 
     /**
+     * Another plugin that wraps the callbacks of every Ability does not cost read mode its own abilities:
+     * an allowlisted name is registered with the callbacks the allowlist names, whatever earlier filters set.
+     */
+    public function testReadModeKeepsItsAbilitiesWhenAnotherPluginWrapsTheirCallbacks(): void
+    {
+        $result = self::runScenario('wrapped-on');
+
+        self::assertSame(self::sorted(self::EXPECTED_ALLOWLIST), self::sorted($result['registered']));
+        self::assertSame(
+            ['execute' => 'test_pro_read_execute', 'permission' => 'novamira_permission_callback'],
+            $result['callbacks']['novamira/read-query'],
+        );
+        // Abilities read mode does not own keep what the other plugin set.
+        self::assertSame(['execute' => null, 'permission' => null], $result['callbacks']['acme/report']);
+    }
+
+    public function testCallbacksWrappedByAnotherPluginAreLeftAloneOutsideReadMode(): void
+    {
+        $result = self::runScenario('wrapped-off');
+
+        self::assertContains('novamira/read-query', $result['registered']);
+        self::assertSame(
+            ['execute' => 'closure', 'permission' => 'closure'],
+            $result['callbacks']['novamira/read-query'],
+        );
+    }
+
+    /**
      * Hub rules still apply on top of read mode to the read abilities it does not require, whoever owns them.
      * The ones it requires stay on whatever a rule says.
      */

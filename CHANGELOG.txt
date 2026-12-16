@@ -2,9 +2,11 @@ Unreleased
 * Tweak: On sites where WordPress is not in English, your AI is now asked to write what an approval card says about a call in your WordPress language.
 * Tweak: Novamira now includes a translation template, languages/novamira.pot, and reads translations from its languages folder as well as from wp-content/languages/plugins.
 * Tweak: Posts and pages saved by your AI now show the connected user under "Last edited by" in WordPress, where the name of whoever last saved them by hand stayed.
+* Tweak: The Troubleshoot page now checks that Novamira's own abilities are registered on the site, and says so when another plugin removed them, where every check passed and the AI client found no Novamira tools.
 * Fix: When an approval or a rejection is refused, for example on an AI Activity page left open since the day before, the reason is now also shown next to the buttons, where it previously appeared only at the top of the page.
 * Fix: The AI Activity page now contacts the site less often in a background tab, stops when your WordPress session expires or access is denied and asks you to log in again, and waits longer between attempts while the site does not answer, where it kept sending a request every 3 seconds.
 * Fix: The AI change history now saves the previous values of rows in tables with hundreds of columns, where the database could refuse the size check with a "Thread stack overrun" error and the change ran without them.
+* Fix: Read Mode now keeps Novamira's abilities on sites where another plugin adds its own code around every registered ability, where AI clients connected and found no Novamira tools.
 
 v2.0.3 - 2026/12/11
 * Fix: Calls from your AI that change the site now work on sites whose object cache or login plugin replaces WordPress functions with its own versions, where they could stop with an "Unknown named parameter" PHP error.
