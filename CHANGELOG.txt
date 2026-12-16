@@ -1,4 +1,4 @@
-Unreleased
+v2.0.4 - 2026/12/16
 * Tweak: On sites where WordPress is not in English, your AI is now asked to write what an approval card says about a call in your WordPress language.
 * Tweak: Novamira now includes a translation template, languages/novamira.pot, and reads translations from its languages folder as well as from wp-content/languages/plugins.
 * Tweak: Posts and pages saved by your AI now show the connected user under "Last edited by" in WordPress, where the name of whoever last saved them by hand stayed.
@@ -8,6 +8,7 @@ Unreleased
 * Fix: The AI change history now saves the previous values of rows in tables with hundreds of columns, where the database could refuse the size check with a "Thread stack overrun" error and the change ran without them.
 * Fix: Read Mode now keeps Novamira's abilities on sites where another plugin adds its own code around every registered ability, where AI clients connected and found no Novamira tools.
 * Fix: Plugins that record database changes as they happen, for example to merge a staging site into the live one, now record the updates and deletions your AI makes, where they recorded the AI change history's own entries in their place.
+* Minor Fixes
 
 v2.0.3 - 2026/12/11
 * Fix: Calls from your AI that change the site now work on sites whose object cache or login plugin replaces WordPress functions with its own versions, where they could stop with an "Unknown named parameter" PHP error.
