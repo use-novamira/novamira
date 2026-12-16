@@ -479,9 +479,10 @@
                     cards.delete(request.request_id);
                 }
                 approve.disabled = reject.disabled = false;
-                state.textContent = '';
                 await refresh();
                 message.textContent = error.message;
+                // Said next to the buttons too: the line above the list is off screen from a card further down.
+                state.textContent = error.code === 'novamira_card_changed' ? '' : error.message || '';
             }
         }
         approve.addEventListener('click', () => decide('approve'));
