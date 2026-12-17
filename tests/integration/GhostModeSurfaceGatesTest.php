@@ -26,6 +26,7 @@ final class GhostModeSurfaceGatesTest extends TestCase
         yield 'Design notices' => ['includes/design/notices.php', 'function render('];
         yield 'Skills notices' => ['includes/skills/notices.php', 'function render('];
         yield 'Troubleshoot notice' => ['includes/troubleshoot/notice.php', 'function maybe_render('];
+        yield 'Configuration after activation' => ['includes/activation-redirect.php', 'function on_activation('];
     }
 
     #[\PHPUnit\Framework\Attributes\DataProvider('surfaces')]

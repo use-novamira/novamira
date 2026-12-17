@@ -1,3 +1,6 @@
+Unreleased
+* Tweak: After you activate Novamira on a new installation, the Configuration page now opens once, where you previously had to look for it in the menu. Sites that already use Novamira are left where they are.
+
 v2.0.4 - 2026/12/16
 * Tweak: On sites where WordPress is not in English, your AI is now asked to write what an approval card says about a call in your WordPress language.
 * Tweak: Novamira now includes a translation template, languages/novamira.pot, and reads translations from its languages folder as well as from wp-content/languages/plugins.

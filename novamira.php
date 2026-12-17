@@ -265,6 +265,8 @@ register_activation_hook(__FILE__, callback: 'novamira_clear_uninstall_plan');
 require_once __DIR__ . '/includes/hosting/detector.php';
 require_once __DIR__ . '/includes/connect-page.php';
 require_once __DIR__ . '/includes/activation-dialog.php';
+require_once __DIR__ . '/includes/activation-redirect.php';
+register_activation_hook(__FILE__, callback: 'Novamira\\ActivationRedirect\\on_activation');
 require_once __DIR__ . '/includes/oauth/connections.php';
 add_action('admin_menu', callback: static function (): void {
     \Novamira\OAuth\Connections\register();
