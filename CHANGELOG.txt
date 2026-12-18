@@ -1,6 +1,7 @@
 Unreleased
 * Tweak: After you activate Novamira on a new installation, the Configuration page now opens once, where you previously had to look for it in the menu. Sites that already use Novamira are left where they are.
 * Tweak: The sandbox safe mode now also covers PHP errors in sandbox code that runs while WordPress starts.
+* Fix: The AI change history now records an INSERT of several rows that sets their IDs itself from the IDs in the query.
 
 v2.0.4 - 2026/12/16
 * Tweak: On sites where WordPress is not in English, your AI is now asked to write what an approval card says about a call in your WordPress language.

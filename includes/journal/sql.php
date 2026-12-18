@@ -962,11 +962,79 @@ function record_insert(Statement $statement, string $query): string
     if ($composite && !pend_composite_insert($table, $pk_col, $values, $columns)) {
         return unverified($query);
     }
-    if ($match === '' && !$composite) {
-        $state['pending'][] = ['kind' => 'insert', 'table' => $table, 'pk_col' => $pk_col, 'rows' => $count];
+    if ($match === '' && !$composite && !pend_plain_insert($table, $pk_col, $values, $columns)) {
+        return unverified($query);
     }
     $state['counts'][$table] = ($state['counts'][$table] ?? 0) + $count;
     return $query;
+}
+
+/**
+ * A plain INSERT on a table with a key of one column: its rows are found once it has run, from the keys the query
+ * writes or from the insert id. Returns false when neither can tell them.
+ *
+ * @param array<array-key, mixed> $values
+ * @param list<mixed> $columns
+ */
+function pend_plain_insert(string $table, string $pk_col, array $values, array $columns): bool
+{
+    $state = &state();
+    $count = count($values);
+    $named = named_insert_keys($values, $columns === [] ? table_columns($table) : $columns, $pk_col);
+    // One row is the row of the insert id, however its key was written.
+    if ($named === null && $count > 1) {
+        return false;
+    }
+    if ($named === null || $named === []) {
+        $state['pending'][] = ['kind' => 'insert', 'table' => $table, 'pk_col' => $pk_col, 'rows' => $count];
+        return true;
+    }
+    $new = array_values(array_diff($named, array_map('strval', array_keys(rows_by_keys($table, $pk_col, $named)))));
+    if ($new !== []) {
+        $state['pending'][] = ['kind' => 'insert_keys', 'table' => $table, 'pk_col' => $pk_col, 'pks' => $new];
+    }
+    return true;
+}
+
+/**
+ * The keys a plain INSERT gives its rows itself, for a key of one column. The insert id tells the rows MySQL
+ * numbers: when the query writes the numbers, it reports the last one written, and counting up from it names rows
+ * that were already there. Returns an empty list when every row is left to MySQL (the column is not set, or is NULL
+ * or DEFAULT), and null when the rows cannot be told from the query: a value that is not a plain positive number,
+ * or rows of both kinds. Rows already there are not among the new ones: an INSERT IGNORE leaves them alone.
+ *
+ * @param array<array-key, mixed> $values
+ * @param list<mixed> $columns
+ * @return list<string>|null
+ */
+function named_insert_keys(array $values, array $columns, string $pk_col): ?array
+{
+    $position = $pk_col === '' ? false : array_search($pk_col, $columns, strict: true);
+    if (!is_int($position)) {
+        return [];
+    }
+    $keys = [];
+    $left_to_mysql = 0;
+    // @mago-expect analysis:mixed-assignment -- Parser tuples; checked to be ArrayObj below.
+    foreach ($values as $tuple) {
+        // The text as written: the parsed value of `1+1` reads 11.
+        $written = $tuple instanceof ArrayObj ? $tuple->raw[$position] ?? null : null;
+        if (!is_string($written)) {
+            return null;
+        }
+        if (in_array(strtoupper($written), ['NULL', 'DEFAULT'], strict: true)) {
+            $left_to_mysql++;
+            continue;
+        }
+        if (preg_match('/^[1-9][0-9]*$/', $written) !== 1) {
+            return null;
+        }
+        $keys[] = $written;
+    }
+    if ($keys !== [] && $left_to_mysql > 0) {
+        return null;
+    }
+    return $keys;
 }
 
 /**

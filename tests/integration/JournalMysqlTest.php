@@ -696,4 +696,48 @@ final class JournalMysqlTest extends TestCase
     {
         self::assertSame('width: 100%', self::$result['watched']['saved_percent']);
     }
+
+    /**
+     * MySQL reports the last key a multi-row INSERT wrote itself, so counting up from the insert id names rows that
+     * were already there. The rows are read from the query.
+     */
+    public function testAnInsertThatWritesItsOwnKeysRecordsThoseRows(): void
+    {
+        $r = self::$result['named_insert'];
+        self::assertSame(['inserted' => ['812', '815'], 'unverified' => 0], self::recorded($r['next_to_a_row']));
+        self::assertSame(['inserted' => ['822', '825'], 'unverified' => 0], self::recorded($r['no_column_list']));
+        self::assertSame(['inserted' => ['830'], 'unverified' => 0], self::recorded($r['one_row']));
+    }
+
+    public function testAnInsertThatLeavesItsKeysToMysqlIsRecordedFromTheInsertId(): void
+    {
+        $r = self::$result['named_insert'];
+        self::assertSame(['inserted' => ['841', '842'], 'unverified' => 0], self::recorded($r['left_to_mysql']));
+        self::assertSame(['inserted' => ['851', '852'], 'unverified' => 0], self::recorded($r['column_not_set']));
+        self::assertSame(['inserted' => ['881'], 'unverified' => 0], self::recorded($r['one_computed_row']));
+    }
+
+    public function testAnInsertWhoseRowsCannotBeToldFromTheQueryIsListedAsNotRecorded(): void
+    {
+        $r = self::$result['named_insert'];
+        self::assertSame(['inserted' => [], 'unverified' => 1], self::recorded($r['both_kinds']));
+        self::assertSame(['inserted' => [], 'unverified' => 1], self::recorded($r['computed']));
+        self::assertContains('871:a', $r['computed']['rows'], 'The insert itself runs as written.');
+    }
+
+    public function testAnInsertIgnoreRecordsOnlyTheRowsItAdded(): void
+    {
+        $r = self::$result['named_insert']['ignore_keeps_a_row'];
+        self::assertSame(['inserted' => ['891'], 'unverified' => 0], self::recorded($r));
+        self::assertSame(['890:there', '891:b'], $r['rows']);
+    }
+
+    /**
+     * @param array{inserted: list<string>, unverified: int, rows: list<string>} $case
+     * @return array{inserted: list<string>, unverified: int}
+     */
+    private static function recorded(array $case): array
+    {
+        return ['inserted' => $case['inserted'], 'unverified' => $case['unverified']];
+    }
 }
