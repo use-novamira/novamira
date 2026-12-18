@@ -564,7 +564,7 @@ $rejected = poll($handler, $reject_id)['structuredContent'];
 $out['rejected_not_resent'] = str_contains((string) $rejected['next_step'], 'only if they ask');
 $id = call($handler, array_merge($high, ['attention' => 9]))['structuredContent']['request_id'];
 $record = C\get_request($id);
-C\transition($record, array_merge($record, ['state' => 'executing', 'started' => time() - 121]));
+C\transition($record, array_merge($record, ['state' => 'executing', 'started' => time() - 301]));
 $out['unknown'] = poll($handler, $id)['structuredContent'];
 C\save_settings(new WP_REST_Request(['cutoff' => 0]));
 $out['zero_cutoff_read'] = call($handler, ['attention' => 0, 'summary' => 'Reads data.', 'details' => 'No changes.'])['structuredContent'];
@@ -654,7 +654,7 @@ C\transition($record, array_merge($record, ['state' => 'executing', 'started' =>
 SessionManager::delete_session(1, 'session-4');
 $out['executing_not_canceled'] = C\get_request($id5)['state'];
 $record = C\get_request($id5);
-C\transition($record, array_merge($record, ['started' => time() - 121]));
+C\transition($record, array_merge($record, ['started' => time() - 301]));
 C\cleanup();
 $out['interrupted_ended_session'] = C\get_request($id5);
 
@@ -780,7 +780,13 @@ $out['timeout_long_limit'] = C\execution_timeout();
 ini_set('max_execution_time', '0');
 $out['timeout_unlimited'] = C\execution_timeout();
 ini_set('max_execution_time', '30');
-$late = array_merge($record, ['id' => 'late', 'state' => 'executing', 'started' => time() - 200]);
+// A call that waits on something else, as a WP-CLI command, can run for minutes: it is still running.
+$slow = array_merge($record, ['id' => 'slow', 'state' => 'executing', 'started' => time() - 200]);
+unset($slow['finished']);
+update_option(C\REQUEST_PREFIX . 'slow', $slow);
+$out['slow_still_running'] = C\refresh_record(C\get_request('slow'))['state'];
+delete_option(C\REQUEST_PREFIX . 'slow');
+$late = array_merge($record, ['id' => 'late', 'state' => 'executing', 'started' => time() - 301]);
 unset($late['finished']);
 update_option(C\REQUEST_PREFIX . 'late', $late);
 $late = C\get_request('late');

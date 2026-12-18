@@ -3,6 +3,7 @@ Unreleased
 * Tweak: The sandbox safe mode now also covers PHP errors in sandbox code that runs while WordPress starts.
 * Tweak: Deleting Novamira now also removes the AI Abilities setting, so a later installation starts with AI Abilities off.
 * Tweak: Your on/off choices for Novamira Pro features are now kept while Novamira Pro is deactivated.
+* Tweak: An approved action now has at least 5 minutes to finish before it is shown as interrupted.
 * Fix: The AI change history now records an INSERT of several rows that sets their IDs itself from the IDs in the query.
 
 v2.0.4 - 2026/12/16

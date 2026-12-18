@@ -205,7 +205,8 @@ final class ConfirmationsTest extends TestCase
     public function testSlowExecutionsKeepTheirResult(): void
     {
         $r = self::$result;
-        self::assertSame(120, $r['timeout_short_limit']);
+        self::assertSame(300, $r['timeout_short_limit']);
+        self::assertSame('executing', $r['slow_still_running']);
         self::assertSame(360, $r['timeout_long_limit']);
         self::assertSame(3600, $r['timeout_unlimited']);
         self::assertSame('execution_unknown', $r['late_marked_unknown']);

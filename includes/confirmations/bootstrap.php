@@ -1672,7 +1672,8 @@ function transition(array $old, array $new): bool
 }
 
 /** Seconds after which an execution still marked as running is reported as interrupted.
- * Derived from PHP's own limit so a slow but healthy execution is not declared lost while it runs.
+ * Derived from PHP's own limit so a slow but healthy execution is not declared lost while it runs. That limit does
+ * not count the time a call spends waiting, as on a WP-CLI command or a remote request, so the least is minutes.
  */
 function execution_timeout(): int
 {
@@ -1680,7 +1681,7 @@ function execution_timeout(): int
     if ($limit <= 0) {
         return 3600;
     }
-    return max(120, $limit + 60);
+    return max(300, $limit + 60);
 }
 
 /** Store the final outcome even if a heartbeat already marked this execution as interrupted.
