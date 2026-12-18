@@ -155,6 +155,7 @@ function novamira_execute_php($input)
         return true;
     });
 
+    $buffers = ob_get_level();
     ob_start();
     $start = microtime(true);
 
@@ -174,7 +175,7 @@ function novamira_execute_php($input)
     }
 
     $execution_time_ms = round(num: (microtime(true) - $start) * 1000, precision: 2);
-    $output = ob_get_clean();
+    $output = novamira_execute_php_take_output($buffers);
 
     restore_error_handler();
     set_time_limit($original_time_limit);
@@ -202,6 +203,21 @@ function novamira_execute_php($input)
     }
 
     return $result;
+}
+
+/**
+ * What the executed code printed, closing every output buffer opened since it started. The code may leave buffers of
+ * its own open, as when it throws inside one: what it printed is all of them, in order. If it closed one too many, the
+ * buffers that were there before are left alone.
+ */
+function novamira_execute_php_take_output(int $buffers): string
+{
+    $output = '';
+    while (ob_get_level() > $buffers) {
+        $output = (string) ob_get_clean() . $output;
+    }
+
+    return $output;
 }
 
 /**

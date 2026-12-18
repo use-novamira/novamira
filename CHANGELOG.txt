@@ -5,6 +5,7 @@ Unreleased
 * Tweak: Your on/off choices for Novamira Pro features are now kept while Novamira Pro is deactivated.
 * Tweak: An approved action now has at least 5 minutes to finish before it is shown as interrupted.
 * Fix: The AI change history now records an INSERT of several rows that sets their IDs itself from the IDs in the query.
+* Fix: The output of PHP code your AI runs now comes back whole when the code leaves an output buffer open.
 
 v2.0.4 - 2026/12/16
 * Tweak: On sites where WordPress is not in English, your AI is now asked to write what an approval card says about a call in your WordPress language.
