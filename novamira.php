@@ -262,6 +262,7 @@ require_once __DIR__ . '/includes/updater.php';
 require_once __DIR__ . '/includes/admin-page.php';
 require_once __DIR__ . '/includes/uninstall-review.php';
 register_activation_hook(__FILE__, callback: 'novamira_clear_uninstall_plan');
+require_once __DIR__ . '/includes/site-tables.php';
 require_once __DIR__ . '/includes/hosting/detector.php';
 require_once __DIR__ . '/includes/connect-page.php';
 require_once __DIR__ . '/includes/activation-dialog.php';
