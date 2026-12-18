@@ -16,9 +16,32 @@ if ($argv[2] === 'activation') {
     define('WP_SANDBOX_SCRAPING', true);
 }
 
-function add_action(): bool
+/** Keeps the callbacks, so a request can run the ones sandbox files registered. */
+function add_action(string $hook_name, callable $callback): bool
 {
+    $GLOBALS['runner_hooks'][$hook_name][] = $callback;
     return true;
+}
+
+function did_action(string $hook_name): int
+{
+    return $GLOBALS['runner_done'][$hook_name] ?? 0;
+}
+
+function doing_action(string $hook_name): bool
+{
+    return ($GLOBALS['runner_doing'] ?? '') === $hook_name;
+}
+
+/** Runs a hook as WordPress does: counted as done from the moment it starts. */
+function runner_do_action(string $hook_name): void
+{
+    $GLOBALS['runner_done'][$hook_name] = ($GLOBALS['runner_done'][$hook_name] ?? 0) + 1;
+    $GLOBALS['runner_doing'] = $hook_name;
+    foreach ($GLOBALS['runner_hooks'][$hook_name] ?? [] as $callback) {
+        $callback();
+    }
+    $GLOBALS['runner_doing'] = '';
 }
 
 function wp_json_encode(mixed $value): string|false
@@ -64,6 +87,16 @@ if ($buffered) {
     $level = ob_get_level();
     $body = $level > 0 ? (string) ob_get_clean() : '<<outer-buffer-destroyed>>';
     echo $body . '|ob-level:' . $level . '|';
+}
+
+// The rest of the request, after the sandbox files are loaded: WordPress finishes starting, then builds the page.
+if ($argv[2] === 'request-with-hooks') {
+    runner_do_action('init');
+    runner_do_action('wp_loaded');
+    runner_do_action('wp_footer');
+}
+if ($argv[2] === 'fatal-elsewhere') {
+    runner_function_that_does_not_exist();
 }
 
 echo 'runner-complete';

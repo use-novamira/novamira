@@ -98,22 +98,53 @@ function novamira_sandbox_load_file(string $crashed_file, string $file): void
 }
 
 /**
- * Shutdown handler that creates a .crashed marker when PHP terminates while a sandbox file is loading.
+ * Whether a path PHP reports is inside the sandbox folder. PHP names a loaded file by its resolved path, so a folder
+ * reached through a symbolic link is compared in both forms.
+ */
+function novamira_sandbox_contains(string $sandbox_dir, string $file): bool
+{
+    $file = str_replace('\\', replace: '/', subject: $file);
+    $resolved = realpath($sandbox_dir);
+    foreach ([$sandbox_dir, $resolved === false ? '' : $resolved] as $dir) {
+        $dir = rtrim(str_replace('\\', replace: '/', subject: $dir), characters: '/');
+        if ($dir !== '' && str_starts_with($file, $dir . '/')) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * Shutdown handler that creates a .crashed marker when a sandbox file brings PHP down.
  *
- * Only a failure that `require_once` cannot survive reaches this — out of memory, a parse error, a
- * timeout. A thrown Throwable does not: the load loop below catches it and the request continues.
+ * While a file is loading, any end of the request counts, wherever the error is reported: only a failure that
+ * `require_once` cannot survive reaches this — out of memory, a parse error, a timeout, an exit. A thrown Throwable
+ * does not: the load loop below catches it and the request continues.
+ *
+ * Once the files are loaded, their code still runs in the hooks they registered. A fatal error there counts while
+ * WordPress is still starting, up to `wp_loaded`, when PHP reports it in a file of the sandbox folder: those hooks run
+ * on every request, so the whole site is down, the MCP endpoint included. A later one breaks the pages that reach it
+ * and leaves the sandbox as it is, and so does one reported in another plugin, the theme or WordPress.
  *
  * @param string      $crashed_file        Path to the .crashed marker file.
  * @param string|null $current_sandbox_file The sandbox file currently being loaded, or null if loading is complete.
+ * @param string      $sandbox_dir          The sandbox folder.
  */
-function novamira_sandbox_crash_handler(string $crashed_file, ?string $current_sandbox_file): void
+function novamira_sandbox_crash_handler(string $crashed_file, ?string $current_sandbox_file, string $sandbox_dir): void
 {
+    $error = error_get_last();
+    $fatal = $error !== null && ($error['type'] & (E_ERROR | E_PARSE | E_CORE_ERROR | E_COMPILE_ERROR)) !== 0;
+
     if ($current_sandbox_file === null) {
+        $starting = did_action('wp_loaded') === 0 || doing_action('wp_loaded');
+        if ($fatal && $starting && novamira_sandbox_contains($sandbox_dir, $error['file'])) {
+            novamira_sandbox_write_crash_marker($crashed_file, $error['file'], $error);
+        }
         return;
     }
 
-    $error = error_get_last();
-    if ($error === null || !($error['type'] & (E_ERROR | E_PARSE | E_CORE_ERROR | E_COMPILE_ERROR))) {
+    if (!$fatal) {
         $error = [
             'type' => 0,
             'message' => 'Sandbox file terminated PHP during loading.',
@@ -193,11 +224,11 @@ function novamira_sandbox_crash_handler(string $crashed_file, ?string $current_s
     // Tracks which sandbox file is currently being loaded. The shutdown handler uses this to
     // detect crashes even when the fatal error is thrown from a core or third-party file in the
     // call chain (e.g. sandbox file → get_header() → wp_head() → fatal in wp-includes/).
-    // Set to null after the loop completes, which makes the handler a no-op.
+    // Set to null after the loop completes: from then on the handler looks at where the error is reported.
     $current_sandbox_file = null;
 
-    register_shutdown_function(static function () use ($crashed_file, &$current_sandbox_file) {
-        novamira_sandbox_crash_handler($crashed_file, $current_sandbox_file);
+    register_shutdown_function(static function () use ($crashed_file, &$current_sandbox_file, $sandbox_dir) {
+        novamira_sandbox_crash_handler($crashed_file, $current_sandbox_file, $sandbox_dir);
     });
 
     foreach ($files as $file) {

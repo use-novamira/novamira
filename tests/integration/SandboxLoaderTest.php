@@ -235,6 +235,96 @@ final class SandboxLoaderTest extends TestCase
         self::assertStringNotContainsString('boom', (string) file_get_contents($this->sandboxDirectory . '/.crashed'));
     }
 
+    #[\PHPUnit\Framework\Attributes\DataProvider('hooksWhileWordPressStarts')]
+    public function testFatalInAHookWhileWordPressStartsEnablesSafeModeForTheNextRequest(string $hook): void
+    {
+        $this->sandboxFileWithABrokenHook($hook);
+
+        [$firstOutput, $firstExitCode] = $this->runLoader('request-with-hooks');
+
+        self::assertSame(255, $firstExitCode);
+        self::assertStringNotContainsString('runner-complete', $firstOutput);
+        self::assertFileExists($this->sandboxDirectory . '/.crashed');
+        self::assertStringContainsString('sandbox_function_that_does_not_exist', $this->crashDetails());
+        self::assertStringContainsString('extension.php', $this->crashDetails());
+
+        [$secondOutput, $secondExitCode] = $this->runLoader('request-with-hooks');
+
+        self::assertSame(0, $secondExitCode);
+        self::assertSame('runner-complete', $secondOutput);
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function hooksWhileWordPressStarts(): iterable
+    {
+        yield 'init' => ['init'];
+        yield 'wp_loaded' => ['wp_loaded'];
+    }
+
+    public function testFatalInAHookIsRecognisedWhenTheSandboxIsReachedThroughALink(): void
+    {
+        $this->sandboxFileWithABrokenHook('init');
+        $link = $this->sandboxDirectory . '-link';
+        self::assertTrue(symlink($this->sandboxDirectory, $link));
+
+        try {
+            [, $exitCode] = $this->runLoader('request-with-hooks', $link);
+        } finally {
+            unlink($link);
+        }
+
+        self::assertSame(255, $exitCode);
+        self::assertFileExists($this->sandboxDirectory . '/.crashed');
+    }
+
+    public function testFatalInAHookOfOnePageLeavesTheSandboxOn(): void
+    {
+        $this->sandboxFileWithABrokenHook('wp_footer');
+
+        [$output, $exitCode] = $this->runLoader('request-with-hooks');
+
+        self::assertSame(255, $exitCode);
+        self::assertStringNotContainsString('runner-complete', $output);
+        self::assertFileDoesNotExist($this->sandboxDirectory . '/.crashed');
+    }
+
+    public function testHookOfASandboxFileThatWorksLeavesTheSandboxOn(): void
+    {
+        file_put_contents(
+            $this->sandboxDirectory . '/extension.php',
+            "<?php add_action('init', static function (): void { echo 'hook-ran|'; });",
+        );
+
+        [$output, $exitCode] = $this->runLoader('request-with-hooks');
+
+        self::assertSame(0, $exitCode);
+        self::assertSame('hook-ran|runner-complete', $output);
+        self::assertFileDoesNotExist($this->sandboxDirectory . '/.crashed');
+    }
+
+    public function testFatalOutsideTheSandboxAfterLoadingLeavesTheSandboxOn(): void
+    {
+        file_put_contents(
+            $this->sandboxDirectory . '/extension.php',
+            "<?php file_put_contents(__DIR__ . '/loaded', '1');",
+        );
+
+        [$output, $exitCode] = $this->runLoader('fatal-elsewhere');
+
+        self::assertSame(255, $exitCode);
+        self::assertStringNotContainsString('runner-complete', $output);
+        self::assertFileExists($this->sandboxDirectory . '/loaded');
+        self::assertFileDoesNotExist($this->sandboxDirectory . '/.crashed');
+    }
+
+    private function sandboxFileWithABrokenHook(string $hook): void
+    {
+        file_put_contents($this->sandboxDirectory . '/extension.php', sprintf(
+            "<?php add_action('%s', static function (): void { sandbox_function_that_does_not_exist(); });",
+            $hook,
+        ));
+    }
+
     /** The details of the last crash, kept in an option. */
     private function crashDetails(): string
     {
@@ -243,13 +333,13 @@ final class SandboxLoaderTest extends TestCase
     }
 
     /** @return array{string, int} */
-    private function runLoader(string $mode): array
+    private function runLoader(string $mode, ?string $directory = null): array
     {
         $command = sprintf(
-            '%s %s %s %s',
+            '%s -d display_errors=0 -d log_errors=0 %s %s %s',
             escapeshellarg(PHP_BINARY),
             escapeshellarg(__DIR__ . '/../fixtures/sandbox-loader-runner.php'),
-            escapeshellarg($this->sandboxDirectory),
+            escapeshellarg($directory ?? $this->sandboxDirectory),
             escapeshellarg($mode),
         );
         $output = [];
