@@ -4,7 +4,6 @@ Unreleased
 * Tweak: Deleting Novamira now also removes the AI Abilities setting, so a later installation starts with AI Abilities off.
 * Tweak: Your on/off choices for Novamira Pro features are now kept while Novamira Pro is deactivated.
 * Tweak: An approved action now has at least 5 minutes to finish before it is shown as interrupted.
-* Tweak: The note about Novamira Pro now reflects the plugins and theme of your site soon after activation, where it previously took three days.
 * Tweak: Novamira Chat now checks its table when it is used, which saves a database query on the other requests of the site.
 * Tweak: On a network of sites, deleting a site now also removes the tables Novamira created for it.
 * Fix: The AI change history now records an INSERT of several rows that sets their IDs itself from the IDs in the query.
