@@ -90,7 +90,7 @@ final class SpecializationsTest extends TestCase
             function wp_schedule_event(int $timestamp, string $recurrence, string $hook): bool
             {
                 $GLOBALS['scheduled'][$hook] = $timestamp;
-                $GLOBALS['cron'][] = ['scheduled', $hook, $timestamp];
+                $GLOBALS['cron'][] = ['scheduled', $hook, $timestamp, $recurrence];
                 return true;
             }
 
@@ -389,6 +389,21 @@ final class SpecializationsTest extends TestCase
 
         self::assertSame('scheduled', $withoutPro['cron'][0][0]);
         self::assertSame('novamira_specializations_refresh', $withoutPro['cron'][0][1]);
+    }
+
+    public function testTheFirstRefreshIsDueRightAway(): void
+    {
+        $before = time();
+        $result = $this->detect(
+            ['active_plugins' => []],
+            template: 'twentytwentyfour',
+            stylesheet: 'twentytwentyfour',
+            schedule: true,
+        );
+
+        self::assertSame('novamira_three_days', $result['cron'][0][3]);
+        self::assertGreaterThanOrEqual($before, $result['cron'][0][2]);
+        self::assertLessThanOrEqual(time(), $result['cron'][0][2]);
     }
 
     public function testNothingStoredMeansNothingRecognized(): void

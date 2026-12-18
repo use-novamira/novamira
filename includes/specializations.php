@@ -284,7 +284,7 @@ function novamira_schedule_specializations_refresh(): void
     }
 
     wp_schedule_event(
-        timestamp: time() + (3 * DAY_IN_SECONDS),
+        timestamp: time(),
         recurrence: NOVAMIRA_SPECIALIZATIONS_SCHEDULE,
         hook: NOVAMIRA_SPECIALIZATIONS_HOOK,
     );
