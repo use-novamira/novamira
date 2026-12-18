@@ -80,17 +80,12 @@ function novamira_uninstall_current_site(array $plan): void
     delete_option('novamira_confirmation_settings');
     delete_option('novamira_confirmation_destinations');
     delete_transient('novamira_confirmation_heartbeat');
-    $confirmation_query = $wpdb->prepare(
-        'SELECT option_name FROM %i WHERE option_name LIKE %s',
-        $wpdb->options,
-        // Requests and the keys that deduplicate identical calls.
-        $wpdb->esc_like('novamira_confirmation_') . '%',
-    );
-    if (is_string($confirmation_query)) {
-        foreach ($wpdb->get_col($confirmation_query) as $option_name) {
-            delete_option((string) $option_name);
-        }
-    }
+    // Requests and the keys that deduplicate identical calls.
+    novamira_uninstall_options_named('novamira_confirmation_');
+    // The marks of upload links already used.
+    novamira_uninstall_options_named('novamira_upload_spent_');
+    delete_option('novamira_v2_notice');
+    delete_option('novamira_pro_upsell_installed_at');
     // The change journal and the table copies it made before TRUNCATE, DROP TABLE and ALTER TABLE.
     $journal_tables = [$wpdb->prefix . 'novamira_journal'];
     $backup_query = $wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($wpdb->prefix . 'novamira_bak_') . '%');
@@ -113,6 +108,23 @@ function novamira_uninstall_current_site(array $plan): void
     wp_clear_scheduled_hook('novamira_gutenberg_cleanup');
     wp_clear_scheduled_hook('novamira_confirmation_cleanup');
     wp_clear_scheduled_hook('novamira_specializations_refresh');
+}
+
+/** Delete every option whose name starts with the prefix. */
+function novamira_uninstall_options_named(string $prefix): void
+{
+    $wpdb = novamira_uninstall_wpdb();
+    $query = $wpdb->prepare(
+        'SELECT option_name FROM %i WHERE option_name LIKE %s',
+        $wpdb->options,
+        $wpdb->esc_like($prefix) . '%',
+    );
+    if (!is_string($query)) {
+        return;
+    }
+    foreach ($wpdb->get_col($query) as $option_name) {
+        delete_option((string) $option_name);
+    }
 }
 
 function novamira_uninstall_post_type(string $post_type): void

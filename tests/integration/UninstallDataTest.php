@@ -28,6 +28,9 @@ final class UninstallDataTest extends TestCase
         self::assertContains('novamira_configuration_opened', $result['deleted_options']);
         self::assertContains('novamira_journal_retention_days', $result['deleted_options']);
         self::assertContains('novamira_confirmation_request_test', $result['deleted_options']);
+        self::assertContains('novamira_upload_spent_0123456789abcdef0123456789abcdef', $result['deleted_options']);
+        self::assertContains('novamira_v2_notice', $result['deleted_options']);
+        self::assertContains('novamira_pro_upsell_installed_at', $result['deleted_options']);
     }
 
     public function testExplicitPreservationKeepsChatSkillsMemoriesAndOauth(): void
@@ -112,8 +115,11 @@ final class UninstallDataTest extends TestCase
                     if (str_contains($query, "'novamira_memory'")) {
                         return [202];
                     }
-                    if (str_contains($query, 'option_name')) {
+                    if (str_contains($query, 'novamira\\_confirmation\\_')) {
                         return ['novamira_confirmation_request_test'];
+                    }
+                    if (str_contains($query, 'novamira\\_upload\\_spent\\_')) {
+                        return ['novamira_upload_spent_0123456789abcdef0123456789abcdef'];
                     }
                     return [];
                 }
