@@ -1001,7 +1001,8 @@ function pend_plain_insert(string $table, string $pk_col, array $values, array $
  * numbers: when the query writes the numbers, it reports the last one written, and counting up from it names rows
  * that were already there. Returns an empty list when every row is left to MySQL (the column is not set, or is NULL
  * or DEFAULT), and null when the rows cannot be told from the query: a value that is not a plain positive number,
- * or rows of both kinds. Rows already there are not among the new ones: an INSERT IGNORE leaves them alone.
+ * rows of both kinds, or no columns to look the key up in. MySQL reads column names whatever their case, so `id`
+ * names the key `ID`.
  *
  * @param array<array-key, mixed> $values
  * @param list<mixed> $columns
@@ -1009,7 +1010,14 @@ function pend_plain_insert(string $table, string $pk_col, array $values, array $
  */
 function named_insert_keys(array $values, array $columns, string $pk_col): ?array
 {
-    $position = $pk_col === '' ? false : array_search($pk_col, $columns, strict: true);
+    if ($pk_col === '') {
+        return [];
+    }
+    if ($columns === []) {
+        return null;
+    }
+    $names = array_map(static fn(mixed $column): string => is_string($column) ? strtolower($column) : '', $columns);
+    $position = array_search(strtolower($pk_col), $names, strict: true);
     if (!is_int($position)) {
         return [];
     }

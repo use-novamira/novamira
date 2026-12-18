@@ -1647,29 +1647,33 @@ $mysqli->query("DELETE FROM wp_options WHERE option_name = 'percent'");
 
 // A plain INSERT that writes the keys of its rows itself: the rows are the ones the query names, also next to rows
 // that were already there.
-$named_insert = static function (string $session, string $sql, array $there = []) use ($mysqli, $wpdb, $run): array {
-    $mysqli->query('DROP TABLE IF EXISTS wp_ids');
-    $mysqli->query('CREATE TABLE wp_ids (id INT AUTO_INCREMENT PRIMARY KEY, v VARCHAR(20))');
+$named_insert = static function (string $session, string $sql, array $there = [], string $table = 'wp_ids', string $key = 'id') use ($mysqli, $wpdb, $run): array {
+    $mysqli->query("DROP TABLE IF EXISTS {$table}");
+    $mysqli->query("CREATE TABLE {$table} ({$key} INT AUTO_INCREMENT PRIMARY KEY, v VARCHAR(20))");
     foreach ($there as $id) {
-        $mysqli->query("INSERT INTO wp_ids (id, v) VALUES ({$id}, 'there')");
+        $mysqli->query("INSERT INTO {$table} (id, v) VALUES ({$id}, 'there')");
     }
     $recorded = $run($session, [], static function () use ($wpdb, $sql): void {
         $wpdb->query($sql);
     });
     $execution = $mysqli->real_escape_string($recorded['execution_id']);
-    return [
+    $result = [
         'inserted' => array_map(static fn(array $r): string => $r[0], $mysqli->query(
-            "SELECT pk FROM wp_novamira_journal WHERE execution = '{$execution}' AND kind = 'insert' AND tbl = 'wp_ids' ORDER BY pk + 0",
+            "SELECT pk FROM wp_novamira_journal WHERE execution = '{$execution}' AND kind = 'insert' AND tbl = '{$table}' ORDER BY pk + 0",
         )->fetch_all()),
         'unverified' => $recorded['unverified_writes'],
         'rows' => array_map(static fn(array $r): string => $r[0] . ':' . $r[1], $mysqli->query(
-            'SELECT id, v FROM wp_ids ORDER BY id',
+            "SELECT id, v FROM {$table} ORDER BY id",
         )->fetch_all()),
     ];
+    $mysqli->query("DROP TABLE IF EXISTS {$table}");
+    return $result;
 };
 $out['named_insert'] = [
     'next_to_a_row' => $named_insert('session-ids-a', "INSERT INTO wp_ids (id, v) VALUES (812, 'a'), (815, 'b')", [816]),
     'no_column_list' => $named_insert('session-ids-b', "INSERT INTO wp_ids VALUES (822, 'a'), (825, 'b')", [826]),
+    // The table has its own name: what the history knows of a table's key lasts for the request.
+    'key_in_another_case' => $named_insert('session-ids-j', "INSERT INTO wp_ids_upper (id, v) VALUES (902, 'a'), (905, 'b')", [906], 'wp_ids_upper', 'ID'),
     'one_row' => $named_insert('session-ids-c', "INSERT INTO wp_ids (id, v) VALUES (830, 'a')", [831]),
     'left_to_mysql' => $named_insert('session-ids-d', "INSERT INTO wp_ids (id, v) VALUES (NULL, 'a'), (DEFAULT, 'b')", [840]),
     'column_not_set' => $named_insert('session-ids-e', "INSERT INTO wp_ids (v) VALUES ('a'), ('b')", [850]),
@@ -1678,6 +1682,5 @@ $out['named_insert'] = [
     'one_computed_row' => $named_insert('session-ids-h', "INSERT INTO wp_ids (id, v) VALUES (880 + 1, 'a')", [882]),
     'ignore_keeps_a_row' => $named_insert('session-ids-i', "INSERT IGNORE INTO wp_ids (id, v) VALUES (890, 'a'), (891, 'b')", [890]),
 ];
-$mysqli->query('DROP TABLE IF EXISTS wp_ids');
 
 echo json_encode($out);

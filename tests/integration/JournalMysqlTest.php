@@ -706,6 +706,7 @@ final class JournalMysqlTest extends TestCase
         $r = self::$result['named_insert'];
         self::assertSame(['inserted' => ['812', '815'], 'unverified' => 0], self::recorded($r['next_to_a_row']));
         self::assertSame(['inserted' => ['822', '825'], 'unverified' => 0], self::recorded($r['no_column_list']));
+        self::assertSame(['inserted' => ['902', '905'], 'unverified' => 0], self::recorded($r['key_in_another_case']));
         self::assertSame(['inserted' => ['830'], 'unverified' => 0], self::recorded($r['one_row']));
     }
 
