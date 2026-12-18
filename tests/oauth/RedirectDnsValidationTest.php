@@ -151,6 +151,30 @@ final class RedirectDnsValidationTest extends TestCase
         self::assertCount($requested_uri === self::URI ? 6 : 0, $GLOBALS['nm_dns_queries']);
     }
 
+    public function testDenialReturnsTheStateAsItWasSent(): void
+    {
+        [$token, $pending] = $this->authorize(self::URI);
+        $_POST = ['deny' => '1'];
+
+        $response = $this->capture(static fn() => Consent\render_post($token, $pending, self::URI, 'ab+cd/ef==&x=1'));
+
+        $read = [];
+        parse_str((string) parse_url($response->getMessage(), PHP_URL_QUERY), $read);
+        self::assertSame(['error' => 'access_denied', 'state' => 'ab+cd/ef==&x=1'], $read);
+    }
+
+    public function testAnAnswerIsAddedToARedirectUriThatHasItsOwnQuery(): void
+    {
+        self::assertSame(
+            'http://127.0.0.1:5678/cb?from=app&error=access_denied&error_description=Not%20allowed.&state=a%2Bb',
+            Consent\client_redirect_url('http://127.0.0.1:5678/cb?from=app', [
+                'error' => 'access_denied',
+                'error_description' => 'Not allowed.',
+                'state' => 'a+b',
+            ]),
+        );
+    }
+
     public static function allowedRedirects(): iterable
     {
         yield 'public HTTPS hostname' => [self::URI, self::URI];

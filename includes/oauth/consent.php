@@ -133,6 +133,18 @@ function resolve_pending(): ?array
     ];
 }
 
+/**
+ * The client's redirect URI with the values of an answer, each encoded so the client reads them as they were sent.
+ *
+ * @param array<string, string> $values
+ */
+function client_redirect_url(string $redirect_uri, array $values): string
+{
+    $separator = str_contains($redirect_uri, '?') ? '&' : '?';
+
+    return $redirect_uri . $separator . http_build_query($values, arg_separator: '&', encoding_type: PHP_QUERY_RFC3986);
+}
+
 /** @param array<array-key, mixed> $pending */
 function render_post(string $token, array $pending, string $redirect_uri, string $state): void
 {
@@ -153,7 +165,7 @@ function render_post(string $token, array $pending, string $redirect_uri, string
     }
 
     if (array_key_exists('deny', $_POST)) {
-        wp_redirect(add_query_arg(['error' => 'access_denied', 'state' => $state], $redirect_uri));
+        wp_redirect(client_redirect_url($redirect_uri, ['error' => 'access_denied', 'state' => $state]));
         exit();
     }
 
@@ -186,11 +198,11 @@ function render_post(string $token, array $pending, string $redirect_uri, string
         wp_redirect($psr7Response->getHeaderLine('Location'));
         exit();
     } catch (OAuthServerException $e) {
-        wp_redirect(add_query_arg([
+        wp_redirect(client_redirect_url($redirect_uri, [
             'error' => $e->getErrorType(),
             'error_description' => $e->getMessage(),
             'state' => $state,
-        ], $redirect_uri));
+        ]));
         exit();
     } catch (KeyBootstrapError $e) {
         // The generic message below would hide the one failure an operator can act on: this site

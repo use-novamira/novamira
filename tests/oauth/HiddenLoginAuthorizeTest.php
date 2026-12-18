@@ -105,6 +105,22 @@ final class HiddenLoginAuthorizeTest extends TestCase
         yield 'absent' => [['client_id' => 'x'], 'GET', false];
     }
 
+    public function testForwardedValuesArriveAsTheyWereSent(): void
+    {
+        $sent = [
+            'client_id' => 'abc',
+            'redirect_uri' => 'http://127.0.0.1:5555/cb?x=1&y=2',
+            'scope' => 'mcp read',
+            'state' => 'ab+cd/ef==#%20',
+        ];
+
+        $read = [];
+        parse_str((string) parse_url(LegacyFallback\authorization_page_url($sent), PHP_URL_QUERY), $read);
+
+        self::assertSame(['page' => 'novamira-oauth-authorize'] + $sent, $read);
+        self::assertSame(self::ADMIN_PAGE, LegacyFallback\authorization_page_url([]));
+    }
+
     public function testForwardsOnlyAuthorizationParametersIncludingFoldedOnes(): void
     {
         self::assertSame(

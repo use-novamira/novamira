@@ -136,6 +136,22 @@ function string_parameter(array $query, string $name): ?string
 }
 
 /**
+ * The authorization page with the request's parameters, each encoded so it arrives as it was sent:
+ * a state or a redirect URI may hold "+", "&" or "=", which add_query_arg() would pass as they are.
+ *
+ * @param array<string, string> $parameters
+ */
+function authorization_page_url(array $parameters): string
+{
+    $url = admin_url('admin.php?page=novamira-oauth-authorize');
+    if ($parameters === []) {
+        return $url;
+    }
+
+    return $url . '&' . http_build_query($parameters, arg_separator: '&', encoding_type: PHP_QUERY_RFC3986);
+}
+
+/**
  * Move the browser into wp-admin so WordPress can authenticate the user with its normal admin
  * cookie. Only parameters consumed by the authorization endpoint are forwarded.
  */
@@ -145,7 +161,7 @@ function redirect_to_authorization_page(): void
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended
     $parameters = authorization_parameters($_GET);
 
-    $url = add_query_arg($parameters, admin_url('admin.php?page=novamira-oauth-authorize'));
+    $url = authorization_page_url($parameters);
     // Logged-out visitors go through wp_login_url(), which login-hiding plugins rewrite to their
     // custom page; requesting wp-admin directly would get their 404 instead of a login form.
     if (!is_user_logged_in()) {
