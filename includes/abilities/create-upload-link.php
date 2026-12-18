@@ -131,6 +131,7 @@ function novamira_create_upload_link($input)
         'overwrite' => $overwrite,
         'create_directories' => $create_directories,
         'nonce' => bin2hex(random_bytes(16)),
+        'user_id' => get_current_user_id(),
     ];
     $token = novamira_sign_upload_payload($payload);
     if (is_wp_error($token)) {

@@ -92,7 +92,26 @@ function novamira_verify_upload_token(string $token): array|WP_Error
         return new WP_Error('upload_token_expired', 'Upload token has expired.', ['status' => 401]);
     }
 
+    if (!novamira_upload_token_user_can_manage($decoded['user_id'] ?? null)) {
+        return new WP_Error('invalid_upload_token', 'This upload link is no longer valid: create a new one.', [
+            'status' => 401,
+        ]);
+    }
+
     return $payload;
+}
+
+/**
+ * A link is good for as long as the user it was created for can manage Novamira.
+ */
+function novamira_upload_token_user_can_manage(mixed $user_id): bool
+{
+    if (!is_int($user_id) || $user_id <= 0) {
+        return false;
+    }
+    $user = get_user_by('id', $user_id);
+
+    return $user instanceof WP_User && novamira_user_can_manage($user);
 }
 
 /** Prefix of the options that mark an upload link as used, until it would have expired. */
