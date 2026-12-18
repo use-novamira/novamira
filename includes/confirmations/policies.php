@@ -534,7 +534,7 @@ function chat_call_check(string $ability, array $arguments, ?int $attention = nu
         return array_merge($clear, ['refused' => refusal_text($analysis['rules'])]);
     }
     // The model may raise the check's score, never lower it.
-    $score = max($analysis['score'] ?? 0, $policy['score'] ? (int) $attention : 0);
+    $score = max($analysis['score'] ?? 0, $policy['score'] ? (int) $attention : listed_attention($policy, $attention));
     if ($policy['confirm'] !== 'always' && !chat_call_flagged($analysis, $score)) {
         return $clear;
     }
@@ -558,6 +558,21 @@ function chat_call_check(string $ability, array $arguments, ?int $attention = nu
             ]),
         ),
     ];
+}
+
+/**
+ * The attention the AI sent with a call whose level a fixed rule decides, as deleting a file. It counts on a site that
+ * lists actions to ask before: the list may name what the path does not say. Such a call needs no rating: 0 when none
+ * came or the site lists nothing.
+ *
+ * @param array{score: bool, confirm: string, check: string, floor: int} $policy
+ */
+function listed_attention(array $policy, mixed $attention): int
+{
+    if ($policy['score'] || $policy['confirm'] !== 'above' || !is_int($attention) || approval_instructions() === '') {
+        return 0;
+    }
+    return max(0, min(ATTENTION_MAX, $attention));
 }
 
 /**

@@ -607,12 +607,14 @@ function gate_call(mixed $override, array $params, McpServer $server): mixed
  */
 function call_review(array $args, array $policy, int $cutoff): array|WP_Error
 {
-    $review = $policy['score'] ? validate_review($args['review'] ?? null, $cutoff) : ['attention' => 0];
+    $raw = is_array($args['review'] ?? null) ? $args['review'] : [];
+    $review = $policy['score']
+        ? validate_review($args['review'] ?? null, $cutoff)
+        : ['attention' => listed_attention($policy, $raw['attention'] ?? null)];
     // Every call that can change the site says what it changes, asked about or not: the history shows it.
     if (is_wp_error($review) || $policy['confirm'] === 'never') {
         return $review;
     }
-    $raw = is_array($args['review'] ?? null) ? $args['review'] : [];
     $words = review_text($raw, field: 'summary', max: 240) ?? fixed_rule_summary($args);
     if ($words === null) {
         return new WP_Error('review_text_required', summary_required_text());

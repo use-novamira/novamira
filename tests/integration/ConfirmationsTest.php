@@ -377,6 +377,25 @@ final class ConfirmationsTest extends TestCase
         self::assertSame([], $r['forced_list_empty']);
         self::assertTrue($r['policy_delete_plugin_asks']);
         self::assertTrue($r['policy_delete_upload_runs']);
+        // The AI's rating counts for these abilities only where the site lists actions to ask before.
+        self::assertSame(
+            [
+                'rated_low_runs' => true,
+                'unrated_runs' => true,
+                'unrated_upload_runs' => true,
+                'not_a_number_runs' => true,
+                'rated_high_asks' => true,
+                'chat_rated_high_asks' => true,
+                'chat_unrated_runs' => true,
+                'rest_unrated_runs' => true,
+                'rest_unrated_upload_runs' => true,
+                'rest_rated_high_asks' => 'novamira_confirmation_pending',
+                'upload_rated_high_asks' => true,
+                'no_list_rated_high_runs' => true,
+                'chat_no_list_rated_high_runs' => true,
+            ],
+            $r['listed_attention'],
+        );
         self::assertTrue($r['enable_running_does_not_ask']);
         self::assertTrue($r['enable_running_chat_does_not_ask']);
         self::assertSame(

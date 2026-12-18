@@ -2163,7 +2163,43 @@ $out['rules_gate'] = [
         ? str_contains(novamira_build_server_instructions(), "Rules code: {$new_code}.")
         : null,
 ];
+// On a site that lists actions to ask before, the AI's rating also counts for the abilities a fixed rule decides. They
+// still need no rating: a client that builds the call itself sends none.
+close_open_requests();
+$settings_before = get_option('novamira_confirmation_settings', []);
+update_option('novamira_confirmation_settings', ['cutoff' => 8] + (is_array($settings_before) ? $settings_before : []));
+C\save_approval_instructions('Deleting media files.');
+$media = ['path' => 'wp-content/uploads/a.jpg'];
+$asks = static fn(array $result): bool => ($result['structuredContent']['state'] ?? null) === 'pending_confirmation';
+$runs = static function (callable $call): bool {
+    $before = $GLOBALS['executions'];
+    $result = $call();
+    return ($result['isError'] ?? false) === false && $GLOBALS['executions'] === $before + 1;
+};
+$bare = static fn(string $name, array $parameters): array => $handler->call_tool([
+    'name' => 'mcp-adapter-execute-ability',
+    'arguments' => ['ability_name' => $name, 'parameters' => $parameters],
+])->toArray();
+$out['listed_attention'] = [
+    'rated_low_runs' => $runs(static fn(): array => $ability('novamira/delete-file', $media, ['attention' => 1])),
+    'unrated_runs' => $runs(static fn(): array => $bare('novamira/delete-file', $media)),
+    'unrated_upload_runs' => $runs(static fn(): array => $bare('novamira/create-upload-link', ['path' => 'wp-content/uploads/b.zip'])),
+    'not_a_number_runs' => $runs(static fn(): array => $ability('novamira/delete-file', $media, ['attention' => '10'])),
+    'rated_high_asks' => $asks($ability('novamira/delete-file', $media, ['attention' => 10])),
+    'chat_rated_high_asks' => C\chat_call_check('novamira/delete-file', $media, 10)['must_ask'],
+    'chat_unrated_runs' => C\chat_call_check('novamira/delete-file', $media)['must_ask'] === false,
+    'rest_unrated_runs' => C\gate_rest_run('novamira/delete-file', $media, null) === null,
+    'rest_unrated_upload_runs' => C\gate_rest_run('novamira/create-upload-link', ['path' => 'wp-content/uploads/b.zip'], null) === null,
+];
+close_open_requests();
+$out['listed_attention']['rest_rated_high_asks'] = C\gate_rest_run('novamira/delete-file', $media, ['attention' => 10, 'summary' => 'Deletes a photo.'])?->get_error_code();
+close_open_requests();
+$out['listed_attention']['upload_rated_high_asks'] = $asks($ability('novamira/create-upload-link', ['path' => 'wp-content/uploads/b.zip'], ['attention' => 10]));
+close_open_requests();
 C\save_approval_instructions('');
+$out['listed_attention']['no_list_rated_high_runs'] = $runs(static fn(): array => $ability('novamira/delete-file', $media, ['attention' => 10]));
+$out['listed_attention']['chat_no_list_rated_high_runs'] = C\chat_call_check('novamira/delete-file', $media, 10)['must_ask'] === false;
+update_option('novamira_confirmation_settings', $settings_before);
 $out['site_instructions']['empty'] = C\site_approval_instructions();
 $out['rules_gate']['none'] = [C\rules_code(), C\rules_code_line()];
 
