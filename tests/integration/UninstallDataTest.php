@@ -21,6 +21,9 @@ final class UninstallDataTest extends TestCase
         );
         self::assertSame([], $result['deleted_posts']);
         self::assertContains('novamira_confirmation_settings', $result['deleted_options']);
+        self::assertContains('novamira_ai_abilities_enabled', $result['deleted_options']);
+        self::assertContains('novamira_ai_abilities_domain', $result['deleted_options']);
+        self::assertContains('novamira_mcp_last_request', $result['deleted_options']);
         self::assertContains('novamira_secret_redaction', $result['deleted_options']);
         self::assertContains('novamira_configuration_opened', $result['deleted_options']);
         self::assertContains('novamira_journal_retention_days', $result['deleted_options']);

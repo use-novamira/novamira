@@ -69,6 +69,10 @@ function novamira_uninstall_current_site(array $plan): void
         delete_option('novamira_oauth_dcr_epoch');
     }
 
+    // A later installation starts with AI Abilities off, as a first one does.
+    delete_option('novamira_ai_abilities_enabled');
+    delete_option('novamira_ai_abilities_domain');
+    delete_option('novamira_mcp_last_request');
     delete_option('novamira_feature_preferences');
     delete_option('novamira_secret_redaction');
     delete_option('novamira_configuration_opened');
