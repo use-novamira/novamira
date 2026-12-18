@@ -221,5 +221,19 @@ namespace {
         $out['lock']['released_after_throw'] = str_contains(implode(' ', $GLOBALS['wpdb']->queries), 'RELEASE_LOCK');
     }
 
+    // A call whose request ended before it reported is closed as failed, at the time it started; the others stay.
+    $closed = novamira_chat_close_interrupted_calls(['id' => 's', 'tool_calls' => [
+        ['id' => 'a', 'status' => 'succeeded', 'result' => 'ok', 'updated_at' => 11],
+        ['id' => 'b', 'status' => 'running', 'updated_at' => 21],
+        ['id' => 'c', 'status' => 'pending_approval', 'updated_at' => 31],
+    ]])['tool_calls'];
+    $out['interrupted'] = [
+        'statuses' => array_column($closed, 'status', 'id'),
+        'updated_at' => array_column($closed, 'updated_at', 'id'),
+        'error' => $closed[1]['error'] ?? '',
+        'answers_the_model' => novamira_chat_tool_call_has_response($closed[1]['status']),
+        'payload' => novamira_chat_tool_call_response_payload($closed[1], $closed[1]['status']),
+    ];
+
     echo json_encode($out);
 }

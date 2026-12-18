@@ -749,6 +749,7 @@ function novamira_chat_rest_model_step(WP_REST_Request $request): array|WP_Error
         return $session;
     }
 
+    $session = novamira_chat_close_interrupted_calls($session);
     $session['status'] = 'running';
     $session['updated_at'] = time();
     novamira_chat_save_session($session);
@@ -772,6 +773,32 @@ function novamira_chat_rest_model_step(WP_REST_Request $request): array|WP_Error
         'message' => $step['message'],
         'tool_calls' => $step['tool_calls'],
     ];
+}
+
+/**
+ * A call still marked as running when the next step starts belongs to a request that ended before it could report.
+ * It is closed as failed, at the time it started, so the model reads what happened right after its call: a call left
+ * without a result stops the conversation.
+ *
+ * @param array<string, mixed> $session
+ * @return array<string, mixed>
+ */
+function novamira_chat_close_interrupted_calls(array $session): array
+{
+    $tool_calls = novamira_chat_session_list($session, key: 'tool_calls');
+    foreach ($tool_calls as $index => $tool_call) {
+        if (($tool_call['status'] ?? '') !== 'running') {
+            continue;
+        }
+        $tool_calls[$index]['status'] = 'failed';
+        $tool_calls[$index]['error'] = __(
+            'This action was interrupted before it reported a result. It may have run in part: check the site before repeating it.',
+            domain: 'novamira',
+        );
+    }
+    $session['tool_calls'] = $tool_calls;
+
+    return $session;
 }
 
 /**

@@ -66,6 +66,19 @@ final class ChatCallsTest extends TestCase
         self::assertSame('approved', self::$result['skipped']);
     }
 
+    public function testACallLeftRunningIsClosedAsFailedSoTheModelGetsAnAnswer(): void
+    {
+        $message = 'This action was interrupted before it reported a result. It may have run in part: check the site before repeating it.';
+        $r = self::$result['interrupted'];
+
+        self::assertSame(['a' => 'succeeded', 'b' => 'failed', 'c' => 'pending_approval'], $r['statuses']);
+        // The time it started is kept: its answer goes right after the call, before what came later.
+        self::assertSame(['a' => 11, 'b' => 21, 'c' => 31], $r['updated_at']);
+        self::assertSame($message, $r['error']);
+        self::assertTrue($r['answers_the_model']);
+        self::assertSame(['error' => $message], $r['payload']);
+    }
+
     public function testOneRequestOfAConversationRunsAtATime(): void
     {
         $lock = self::$result['lock'];
