@@ -79,6 +79,22 @@ final class ChatCallsTest extends TestCase
         self::assertSame(['error' => $message], $r['payload']);
     }
 
+    public function testAMessageIsRefusedWhenItsImagesWouldNotReachTheModelWhole(): void
+    {
+        $r = self::$result['images_fit'];
+
+        self::assertTrue($r['one_small']);
+        self::assertFalse($r['two_too_large_together']);
+        // Older images are given up first, as before: the new one is kept.
+        self::assertTrue($r['an_older_image_gives_way']);
+        self::assertTrue($r['no_images']);
+        self::assertFalse($r['no_room_left']);
+        self::assertSame(
+            'These images do not fit in this conversation. Attach fewer or smaller images, or start a new chat.',
+            $r['refusal'],
+        );
+    }
+
     public function testOneRequestOfAConversationRunsAtATime(): void
     {
         $lock = self::$result['lock'];

@@ -37,6 +37,16 @@ namespace {
         return trim($text);
     }
 
+    function wp_json_encode(mixed $value, int $flags = 0): string|false
+    {
+        return json_encode($value, $flags);
+    }
+
+    function apply_filters(string $hook, mixed $value): mixed
+    {
+        return $GLOBALS['filters'][$hook] ?? $value;
+    }
+
     function get_current_user_id(): int
     {
         return 1;
@@ -234,6 +244,43 @@ namespace {
         'answers_the_model' => novamira_chat_tool_call_has_response($closed[1]['status']),
         'payload' => novamira_chat_tool_call_response_payload($closed[1], $closed[1]['status']),
     ];
+
+    // The images of a new message are kept whole or the message is refused: the row of a conversation holds 2000 bytes here.
+    $GLOBALS['filters']['novamira_chat_max_row_bytes'] = 2000;
+    $image = static fn(string $name, int $bytes): array => [
+        'id' => $name,
+        'name' => $name,
+        'mime_type' => 'image/png',
+        'data' => 'data:image/png;base64,' . str_repeat('A', $bytes),
+        'size' => $bytes,
+    ];
+    $message = static fn(string $id, array $images): array => [
+        'id' => $id,
+        'role' => 'user',
+        'content' => 'Look at this',
+        'attachments' => $images,
+    ];
+    $out['images_fit'] = [
+        'one_small' => novamira_chat_new_images_fit(['id' => 's', 'messages' => [$message('m1', [$image('a', 600)])]]),
+        'two_too_large_together' => novamira_chat_new_images_fit([
+            'id' => 's',
+            'messages' => [$message('m1', [$image('a', 1200), $image('b', 1200)])],
+        ]),
+        'an_older_image_gives_way' => novamira_chat_new_images_fit([
+            'id' => 's',
+            'messages' => [$message('m1', [$image('a', 1200)]), $message('m2', [$image('b', 1200)])],
+        ]),
+        'no_images' => novamira_chat_new_images_fit([
+            'id' => 's',
+            'messages' => [$message('m1', [$image('a', 1200), $image('b', 1200)]), $message('m2', [])],
+        ]),
+        'no_room_left' => novamira_chat_new_images_fit([
+            'id' => 's',
+            'messages' => [['id' => 'm0', 'role' => 'assistant', 'content' => str_repeat('x', 1900)], $message('m1', [$image('a', 600)])],
+        ]),
+        'refusal' => novamira_chat_images_do_not_fit()->message,
+    ];
+    unset($GLOBALS['filters']['novamira_chat_max_row_bytes']);
 
     echo json_encode($out);
 }

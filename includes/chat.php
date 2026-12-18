@@ -384,6 +384,9 @@ function novamira_chat_rest_create_session(WP_REST_Request $request): array|WP_E
         'tool_calls' => [],
         'error' => '',
     ];
+    if (!novamira_chat_new_images_fit($session)) {
+        return novamira_chat_images_do_not_fit();
+    }
 
     novamira_chat_save_session($session);
 
@@ -493,6 +496,9 @@ function novamira_chat_rest_update_session(WP_REST_Request $request): array|WP_E
     $session['messages'] = $messages;
     $session['status'] = 'idle';
     $session['updated_at'] = $now;
+    if (!novamira_chat_new_images_fit($session)) {
+        return novamira_chat_images_do_not_fit();
+    }
 
     novamira_chat_save_session($session);
 
@@ -2090,6 +2096,40 @@ function novamira_chat_json_encode(array $session): ?string
     $json = wp_json_encode($session, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
     return is_string($json) ? $json : null;
+}
+
+/**
+ * Whether the images of the newest message are still whole once the conversation is cut to the size its row can hold.
+ * Older images are given up first, so the new ones go only when there is no room for them: the message is refused
+ * then, where it would reach the model without them.
+ *
+ * @param array<string, mixed> $session The conversation, with the new message last.
+ */
+function novamira_chat_new_images_fit(array $session): bool
+{
+    $messages = novamira_chat_session_list($session, key: 'messages');
+    $sent = count(novamira_chat_message_attachments($messages[count($messages) - 1] ?? []));
+    if ($sent === 0) {
+        return true;
+    }
+    if (novamira_chat_encode_session_for_storage($session) === null) {
+        return false;
+    }
+    $stored = novamira_chat_session_list($session, key: 'messages');
+
+    return count(novamira_chat_message_attachments($stored[count($stored) - 1] ?? [])) === $sent;
+}
+
+function novamira_chat_images_do_not_fit(): WP_Error
+{
+    return new WP_Error(
+        'novamira_chat_attachments_do_not_fit',
+        __(
+            'These images do not fit in this conversation. Attach fewer or smaller images, or start a new chat.',
+            domain: 'novamira',
+        ),
+        ['status' => 400],
+    );
 }
 
 /**
