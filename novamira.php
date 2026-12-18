@@ -321,7 +321,6 @@ function novamira_boot_ai_change_history_feature(): void
 
 function novamira_boot_chat_feature(): void
 {
-    novamira_chat_schema_maybe_install();
     require_once __DIR__ . '/includes/chat.php';
 }
 
