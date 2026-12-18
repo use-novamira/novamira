@@ -13,8 +13,37 @@ if (!defined('ABSPATH')) {
 
 const OPTION_STATES = 'novamira_feature_preferences';
 
+/**
+ * The stored choices, read as booleans: those for features that can be turned on and off, and those for features
+ * nothing registers in this request. A choice for a feature that cannot be turned off is dropped.
+ *
+ * @param array<array-key, mixed> $raw
+ * @return array{array<string, bool>, array<string, bool>}
+ */
+function stored_choices(array $raw, FeatureRegistry $registry): array
+{
+    $states = [];
+    $unregistered = [];
+    /** @var mixed $active */
+    foreach ($raw as $id => $active) {
+        if (!is_string($id)) {
+            continue;
+        }
+        $chosen = in_array($active, [true, 1, '1'], strict: true);
+        $definition = $registry->get($id);
+        if ($definition === null) {
+            $unregistered[$id] = $chosen;
+            continue;
+        }
+        if ($definition->toggleable) {
+            $states[$id] = $chosen;
+        }
+    }
+
+    return [$states, $unregistered];
+}
+
 // @mago-expect lint:file-name -- includes/ uses lowercase module filenames rather than PSR-4 filenames.
-// @mago-expect lint:cyclomatic-complexity -- migration and persistence branches share one bounded state owner.
 final class StateStore
 {
     /** @var array<int, array<string, bool>> */
@@ -22,6 +51,14 @@ final class StateStore
 
     /** @var array<int, bool> */
     private array $needsReconciliation = [];
+
+    /**
+     * Choices stored for features nothing registers in this request, as when the plugin that provides them is
+     * deactivated for a while. They are kept as they are and written back with the others.
+     *
+     * @var array<int, array<string, bool>>
+     */
+    private array $unregistered = [];
 
     public function __construct(
         private FeatureRegistry $registry,
@@ -38,21 +75,11 @@ final class StateStore
         /** @var mixed $stored */
         $stored = get_option(OPTION_STATES, default_value: []);
         $raw = is_array($stored) ? $stored : [];
-        $states = [];
-        /** @var mixed $active */
-        foreach ($raw as $id => $active) {
-            if (!is_string($id)) {
-                continue;
-            }
-            $definition = $this->registry->get($id);
-            if ($definition === null || !$definition->toggleable) {
-                continue;
-            }
-            $states[$id] = in_array($active, [true, 1, '1'], strict: true);
-        }
+        [$states, $unregistered] = stored_choices($raw, $this->registry);
         $states = $this->migrateLegacyPreferences($states);
         $this->cache[$site] = $states;
-        $this->needsReconciliation[$site] = $states !== $raw;
+        $this->unregistered[$site] = $unregistered;
+        $this->needsReconciliation[$site] = ($states + $unregistered) !== $raw;
 
         return $states;
     }
@@ -63,7 +90,7 @@ final class StateStore
         $states = $this->all();
         $normalized = $this->resolver->normalize($states);
         if (($this->needsReconciliation[$site] ?? false) || $normalized !== $states) {
-            update_option(OPTION_STATES, $normalized, autoload: false);
+            update_option(OPTION_STATES, $normalized + $this->unregistered[$site], autoload: false);
         }
         $this->cache[$site] = $normalized;
         $this->needsReconciliation[$site] = false;
@@ -81,8 +108,9 @@ final class StateStore
             $clean[$id] = $active;
         }
         $clean = $this->resolver->normalize($clean);
-        update_option(OPTION_STATES, $clean, autoload: false);
         $site = $this->siteId();
+        $this->all();
+        update_option(OPTION_STATES, $clean + $this->unregistered[$site], autoload: false);
         $this->cache[$site] = $clean;
         $this->needsReconciliation[$site] = false;
     }

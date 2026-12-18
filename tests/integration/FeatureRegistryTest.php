@@ -379,7 +379,7 @@ final class FeatureRegistryTest extends TestCase
     public function testStateReadsDoNotPersistUntilBootReconciliation(): void
     {
         $result = $this->runRegistryScript(<<<'PHP'
-            $GLOBALS['options']['novamira_feature_preferences'] = ['removed/feature' => true];
+            $GLOBALS['options']['novamira_feature_preferences'] = ['novamira-pro/woocommerce' => '1'];
             $features = \Novamira\Features\features();
             $activeBeforeBoot = $features->is_active('novamira-pro/elementor');
             $writesBeforeBoot = $GLOBALS['update_calls'];
@@ -395,7 +395,47 @@ final class FeatureRegistryTest extends TestCase
         self::assertTrue($result['active_before_boot']);
         self::assertSame(0, $result['writes_before_boot']);
         self::assertSame(1, $result['writes_after_boot']);
-        self::assertArrayNotHasKey('removed/feature', $result['states']);
+        self::assertSame(['novamira-pro/woocommerce' => true], $result['states']);
+    }
+
+    /**
+     * The plugin that provides a feature may be deactivated for a while. What the person chose for its features is
+     * still there when it comes back.
+     */
+    public function testChoicesForFeaturesNotRegisteredInThisRequestAreKept(): void
+    {
+        $result = $this->runRegistryScript(<<<'PHP'
+            $stored = ['away/feature' => false, 'novamira-pro/elementor' => false, 'away/other' => true];
+            $GLOBALS['options']['novamira_feature_preferences'] = $stored;
+            $features = \Novamira\Features\features();
+            $features->boot_active();
+            $afterBoot = $GLOBALS['options']['novamira_feature_preferences'];
+            $writesAfterBoot = $GLOBALS['update_calls'];
+            $features->deactivate('novamira-pro/woocommerce');
+            echo json_encode([
+                'after_boot' => $afterBoot,
+                'writes_after_boot' => $writesAfterBoot,
+                'after_a_change' => $GLOBALS['options']['novamira_feature_preferences'],
+                'away_is_active' => $features->is_active('away/feature'),
+            ]);
+            PHP);
+
+        self::assertSame(false, $result['after_boot']['away/feature']);
+        self::assertSame(true, $result['after_boot']['away/other']);
+        self::assertSame(false, $result['after_boot']['novamira-pro/elementor']);
+        self::assertSame(false, $result['after_a_change']['away/feature']);
+        self::assertSame(true, $result['after_a_change']['away/other']);
+        self::assertSame(false, $result['after_a_change']['novamira-pro/woocommerce']);
+        self::assertFalse($result['away_is_active'], 'A feature nothing registers is not active.');
+
+        $second = $this->runRegistryScript(<<<'PHP'
+            $GLOBALS['options']['novamira_feature_preferences'] = ['novamira-pro/woocommerce' => false, 'away/feature' => false];
+            $features = \Novamira\Features\features();
+            $features->boot_active();
+            $features->boot_active();
+            echo json_encode(['writes' => $GLOBALS['update_calls']]);
+            PHP);
+        self::assertSame(0, $second['writes'], 'Stored as it would be written: nothing to write on a request.');
     }
 
     public function testSharedSkillRemainsActiveUntilItsLastFeatureIsDisabled(): void
