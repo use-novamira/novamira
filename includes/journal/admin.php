@@ -60,7 +60,7 @@ add_action('rest_api_init', static function (): void {
             /** @var mixed $id */
             $id = $request->get_param('id');
             $done = decide_mail(is_numeric($id) ? (int) $id : 0, $action === 'release');
-            return new WP_REST_Response(['done' => $done]);
+            return new WP_REST_Response(['done' => $done, 'error' => $done ? '' : last_mail_error()]);
         },
     ]);
 });
@@ -224,6 +224,13 @@ function page_strings(): array
             domain: 'novamira',
         ),
         'send' => __('Send', domain: 'novamira'),
+        'sending' => __('Sending…', domain: 'novamira'),
+        'notSent' => __('The email was not sent and is still on hold.', domain: 'novamira'),
+        'notSentReason' => __('The reason given: %s', domain: 'novamira'),
+        'notChanged' => __(
+            'This email could not be changed. Reload the page to see where it stands.',
+            domain: 'novamira',
+        ),
         'showEmail' => __('Show the email', domain: 'novamira'),
         'discard' => __('Discard', domain: 'novamira'),
         'sendingUnknown' => __(

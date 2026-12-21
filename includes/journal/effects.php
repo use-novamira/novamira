@@ -176,12 +176,35 @@ function send_held_mail(int $id, array $mail): bool
     $headers = $mail['headers'] ?? '';
     /** @var string|list<string> $attachments */
     $attachments = $mail['attachments'] ?? [];
+    $failure = static function (mixed $error): void {
+        if ($error instanceof \WP_Error) {
+            last_mail_error($error->get_error_message());
+        }
+    };
+    last_mail_error('');
+    add_action('wp_mail_failed', $failure);
     $sent = wp_mail($to, (string) ($mail['subject'] ?? ''), (string) ($mail['message'] ?? ''), $headers, $attachments);
+    remove_action('wp_mail_failed', $failure);
     update_entry($id, ['status' => $sent ? 'released' : 'held']);
     if ($sent) {
         forget_mail_text($id, $mail);
     }
     return $sent;
+}
+
+/**
+ * Why the last held email sent in this request did not go out, as WordPress reported it through wp_mail_failed.
+ * Empty when it went out, or when the mail plugin gave no reason. Pass a message to record it.
+ */
+function last_mail_error(?string $message = null): string
+{
+    /** @var string $last */
+    static $last = '';
+    if ($message !== null) {
+        $last = $message;
+    }
+
+    return $last;
 }
 
 /**

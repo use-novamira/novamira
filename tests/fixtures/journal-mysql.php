@@ -237,6 +237,10 @@ function wp_doing_cron(): bool { return true; }
 function __(string $text, string $domain = ''): string { return $text; }
 function wp_mail($to, $subject, $message, $headers = '', $attachments = []): bool
 {
+    if ($message === '') {
+        do_action('wp_mail_failed', new WP_Error('wp_mail_failed', 'Message body empty'));
+        return false;
+    }
     $GLOBALS['mails_sent'][] = $subject;
     return true;
 }
@@ -422,6 +426,14 @@ $out['held_shows_text'] = array_column(J\held_mails(), 'message', 'subject')['Re
 $out['release'] = [J\decide_mail($mail['id'], true), J\decide_mail($mail['id'], true)];
 $out['sent_text_forgotten'] = json_decode((string) $wpdb->get_var($wpdb->prepare('SELECT old_value FROM %i WHERE id = %d', [J\table(), $mail['id']])), true);
 $out['mails_sent'] = $GLOBALS['mails_sent'];
+
+// 7a. An email that cannot be delivered stays on hold, with the reason WordPress gave.
+J\begin_tool_call(['ability_name' => 'novamira/execute-php'], 'mcp-adapter-execute-ability');
+apply_filters('pre_wp_mail', null, ['to' => 'b@example.test', 'subject' => 'Empty body', 'message' => '']);
+$empty_execution = J\end_tool_call([], [], 'mcp-adapter-execute-ability')['novamira_journal']['execution_id'];
+$empty = array_values(array_filter(held_emails($empty_execution), static fn(array $held): bool => $held['subject'] === 'Empty body'))[0];
+$out['undeliverable'] = [J\decide_mail($empty['id'], true), J\last_mail_error(), in_array('Empty body', array_column(J\held_mails(), 'subject'), strict: true)];
+$out['undeliverable_discarded'] = J\decide_mail($empty['id'], false);
 
 // 7b. Attachments are not copied: an email goes out only with the files it was held with.
 $attachment = tempnam(sys_get_temp_dir(), 'nm');

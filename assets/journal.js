@@ -77,11 +77,35 @@
             text.append(element('summary', strings.showEmail), element('pre', mail.message));
             card.append(text);
         }
-        const decide = (action) => async () => {
-            await wp.apiFetch({ path: `${path}/mail/${mail.id}`, method: 'POST', data: { action } });
-            loadHeld();
-        };
         const actions = element('div', '', 'nm-actions');
+        const problem = element('div', '', 'nm-warn');
+        problem.setAttribute('role', 'alert');
+        problem.hidden = true;
+        // A failure keeps the card, so the reason stays readable next to the buttons.
+        const decide = (action) => async (event) => {
+            const clicked = event.currentTarget;
+            const label = clicked.textContent;
+            const buttons = actions.querySelectorAll('button');
+            buttons.forEach((node) => { node.disabled = true; });
+            if (action === 'release') clicked.textContent = strings.sending;
+            problem.hidden = true;
+            let message = '';
+            try {
+                const result = await wp.apiFetch({ path: `${path}/mail/${mail.id}`, method: 'POST', data: { action } });
+                if (result && result.done) {
+                    loadHeld();
+                    return;
+                }
+                message = action === 'release' ? strings.notSent : strings.notChanged;
+                if (result && result.error) message += ` ${strings.notSentReason.replace('%s', result.error)}`;
+            } catch (error) {
+                message = (error && error.message) || strings.notChanged;
+            }
+            problem.textContent = message;
+            problem.hidden = false;
+            clicked.textContent = label;
+            buttons.forEach((node) => { node.disabled = false; });
+        };
         if (mail.status === 'sending') {
             card.append(element('div', strings.sendingUnknown, 'nm-warn'));
             actions.append(button(strings.closeEmail, decide('discard')));
@@ -91,7 +115,7 @@
         } else {
             actions.append(button(strings.send, decide('release'), 'button button-primary'), button(strings.discard, decide('discard'), 'button button-reject'));
         }
-        card.append(actions);
+        card.append(problem, actions);
         return card;
     }
 

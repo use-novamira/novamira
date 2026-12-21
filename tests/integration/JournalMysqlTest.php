@@ -102,6 +102,8 @@ final class JournalMysqlTest extends TestCase
         self::assertTrue($r['wp_cli_change_journaled']);
         self::assertTrue($r['wp_cli_change_says_so']);
         self::assertSame([true, false], $r['release']);
+        self::assertSame([false, 'Message body empty', true], $r['undeliverable']);
+        self::assertTrue($r['undeliverable_discarded']);
         self::assertSame('Body', $r['held_shows_text']);
         self::assertSame(['to' => 'b@example.test', 'subject' => 'Release me'], $r['sent_text_forgotten']);
         self::assertFalse($r['attachment_same_flag']);
