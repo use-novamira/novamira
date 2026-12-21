@@ -69,6 +69,13 @@ function enqueue_gutenberg_finalizer_editor_bridge(): void
     );
     wp_add_inline_script(handle: 'novamira-gutenberg-finalizer-editor-bridge', data: <<<'JS'
         ( function () {
+            // Blocks set here leave this hidden editor with unsaved changes, and the editor then asks the browser to
+            // confirm leaving each time the Queue moves on to the next post. The Queue saves posts itself, so there is
+            // nothing here to lose. Listening in the capture phase runs this before the editor's own listener.
+            window.addEventListener( 'beforeunload', ( event ) => {
+                event.stopImmediatePropagation();
+            }, true );
+
             const parentOrigin = window.location.origin;
             const sleep = ( milliseconds ) => new Promise( ( resolve ) => {
                 window.setTimeout( resolve, milliseconds );
