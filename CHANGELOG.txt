@@ -15,6 +15,7 @@ Unreleased
 * Fix: Novamira Chat now tells you when the images attached to a message are too large to send together.
 * Fix: The Block Editor Queue no longer makes the browser ask to confirm leaving the page each time it moves on to the next post.
 * Fix: When a held email cannot be delivered, AI Activity now says that it was not sent and gives the reason reported by WordPress, where the Send button seemed to do nothing. The buttons are now disabled while the email is being sent.
+* Minor Fixes
 
 v2.0.4 - 2026/12/16
 * Tweak: On sites where WordPress is not in English, your AI is now asked to write what an approval card says about a call in your WordPress language.
