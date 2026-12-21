@@ -593,9 +593,6 @@ function novamira_delete_sandbox_file(string $path): bool
     return true;
 }
 
-/**
- * @return array<array-key, mixed>|WP_Error|bool
- */
 /** Leave safe mode: the marker goes, and the details of the crash with it. */
 function novamira_exit_sandbox_safe_mode(string $marker): bool
 {
@@ -603,6 +600,9 @@ function novamira_exit_sandbox_safe_mode(string $marker): bool
     return unlink($marker);
 }
 
+/**
+ * @return array<array-key, mixed>|WP_Error|bool
+ */
 function novamira_run_sandbox_action(string $action, string $file, string $path): array|WP_Error|bool
 {
     return match ($action) {
@@ -665,6 +665,7 @@ function novamira_render_sandbox_tab(): void
     };
     $sandbox_dir = novamira_get_sandbox_dir(true);
     $is_crashed = file_exists($sandbox_dir . '.crashed');
+    $crash = $is_crashed ? novamira_sandbox_crash_details() : null;
 
     ?>
     <div class="novamira-list-layout">
@@ -685,6 +686,7 @@ function novamira_render_sandbox_tab(): void
         <?php if ($is_crashed): ?>
             <div class="notice notice-error">
                 <p><strong><?php esc_html_e('Safe mode is active.', domain: 'novamira'); ?></strong></p>
+                <?php echo wp_kses_post(novamira_sandbox_crash_details_html($crash)); ?>
                 <?php echo wp_kses_post(novamira_sandbox_safe_mode_notice_html()); ?>
                 <p>
                     <?php
@@ -694,15 +696,19 @@ function novamira_render_sandbox_tab(): void
                         action: 'novamira_manage_file_.crashed',
                     );
                     ?>
-                    <a href="<?php echo esc_url($exit_url); ?>" class="button button-primary"><?php esc_html_e(
-                        'Exit Safe Mode',
-                        domain: 'novamira',
-                    ); ?></a>
+                    <a
+                        href="<?php echo esc_url($exit_url); ?>"
+                        class="button button-primary"
+                        onclick="return confirm('<?php echo esc_js(__(
+                            'Exit safe mode? Sandbox files will load again on the next request, and the details of this error will be deleted. If the file that failed is still enabled and unchanged, the error will happen again.',
+                            domain: 'novamira',
+                        )); ?>');"
+                    ><?php esc_html_e('Exit Safe Mode', domain: 'novamira'); ?></a>
                 </p>
             </div>
         <?php endif; ?>
 
-        <?php novamira_render_sandbox_list($sandbox_dir); ?>
+        <?php novamira_render_sandbox_list($sandbox_dir, $crash['sandbox_file'] ?? null); ?>
     </div>
     <?php
 }
@@ -711,7 +717,7 @@ function novamira_render_sandbox_tab(): void
  * Render the file list as a card section.
  * Layout mirrors the Skills admin page so the two pages feel consistent.
  */
-function novamira_render_sandbox_list(string $sandbox_dir): void
+function novamira_render_sandbox_list(string $sandbox_dir, ?string $failed_file = null): void
 {
     $files = novamira_get_sandbox_files($sandbox_dir);
     $sandbox_status = file_exists($sandbox_dir . '.crashed') ? 'suspended' : 'active';
@@ -729,7 +735,7 @@ function novamira_render_sandbox_list(string $sandbox_dir): void
             ); ?></div>
         <?php endif; ?>
         <?php if ($files !== []): ?>
-            <?php novamira_render_sandbox_rows($sandbox_dir, $files, $sandbox_status); ?>
+            <?php novamira_render_sandbox_rows($sandbox_dir, $files, $sandbox_status, $failed_file); ?>
         <?php endif; ?>
     </section>
     <?php
@@ -754,21 +760,31 @@ function novamira_get_sandbox_files(string $sandbox_dir): array
 /**
  * @param list<string> $files
  */
-function novamira_render_sandbox_rows(string $sandbox_dir, array $files, string $sandbox_status): void
-{
+function novamira_render_sandbox_rows(
+    string $sandbox_dir,
+    array $files,
+    string $sandbox_status,
+    ?string $failed_file = null,
+): void {
     $base_url = novamira_sandbox_url();
     ?>
     <div class="novamira-sandbox-rows">
         <?php foreach ($files as $file): ?>
-            <?php novamira_render_sandbox_row($sandbox_dir, $file, $sandbox_status, $base_url); ?>
+            <?php novamira_render_sandbox_row($sandbox_dir, $file, $sandbox_status, $base_url, $failed_file); ?>
         <?php endforeach; ?>
     </div>
     <?php
 }
 
-function novamira_render_sandbox_row(string $sandbox_dir, string $file, string $sandbox_status, string $base_url): void
-{
+function novamira_render_sandbox_row(
+    string $sandbox_dir,
+    string $file,
+    string $sandbox_status,
+    string $base_url,
+    ?string $failed_file = null,
+): void {
     $path = $sandbox_dir . $file;
+    $failed = $file === $failed_file;
     $file_status = novamira_get_sandbox_file_status($path, $sandbox_status);
     $display_name = $file;
     $ext = strtolower(pathinfo($display_name, PATHINFO_EXTENSION));
@@ -776,6 +792,14 @@ function novamira_render_sandbox_row(string $sandbox_dir, string $file, string $
     if ($file_status === 'disabled') {
         $row_classes[] = 'is-off';
     }
+    if ($failed) {
+        $row_classes[] = 'is-failed';
+    }
+    $critical_state = match (true) {
+        $failed => __('— Caused the error', domain: 'novamira'),
+        $file_status === 'suspended' => __('— Suspended', domain: 'novamira'),
+        default => null,
+    };
 
     $delete_url = wp_nonce_url(
         $base_url . '&action=delete&file=' . urlencode($file),
@@ -796,11 +820,8 @@ function novamira_render_sandbox_row(string $sandbox_dir, string $file, string $
             <?php if ($file_status === 'disabled'): ?>
                 <span class="novamira-list-inline-state"><?php esc_html_e('— Disabled', domain: 'novamira'); ?></span>
             <?php endif; ?>
-            <?php if ($file_status === 'suspended'): ?>
-                <span class="novamira-list-inline-state is-critical"><?php esc_html_e(
-                    '— Suspended',
-                    domain: 'novamira',
-                ); ?></span>
+            <?php if ($critical_state !== null): ?>
+                <span class="novamira-list-inline-state is-critical"><?php echo esc_html($critical_state); ?></span>
             <?php endif; ?>
         </div>
 
@@ -821,20 +842,16 @@ function novamira_render_sandbox_row(string $sandbox_dir, string $file, string $
 
 function novamira_get_sandbox_file_status(string $path, string $sandbox_status): string
 {
-    if ($sandbox_status === 'suspended') {
-        return 'suspended';
-    }
-
     if (novamira_sandbox_file_is_disabled($path)) {
         return 'disabled';
     }
 
-    return 'on';
+    return $sandbox_status === 'suspended' ? 'suspended' : 'on';
 }
 
 function novamira_render_sandbox_state_action(string $file, string $file_status, string $ext, string $base_url): void
 {
-    if ($file_status === 'suspended' || $file_status !== 'disabled' && $ext !== 'php') {
+    if ($file_status !== 'disabled' && $ext !== 'php') {
         return;
     }
 

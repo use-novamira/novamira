@@ -1902,6 +1902,82 @@ function novamira_sandbox_safe_mode_notice_html(): string
 }
 
 /**
+ * The details of the crash that started safe mode, as the sandbox loader stored them, or null when none were stored.
+ * `sandbox_file` is relative to the sandbox folder, as the Sandbox page lists it.
+ *
+ * @return array{sandbox_file: string, message: string, file: string, line: int}|null
+ */
+function novamira_sandbox_crash_details(): ?array
+{
+    /** @var mixed $details */
+    $details = get_site_option(NOVAMIRA_SANDBOX_CRASH_OPTION);
+    if (!is_array($details) || !is_string($details['sandbox_file'] ?? null) || $details['sandbox_file'] === '') {
+        return null;
+    }
+
+    $sandbox_file = str_replace('\\', replace: '/', subject: $details['sandbox_file']);
+    $sandbox_dir = str_replace('\\', replace: '/', subject: NOVAMIRA_SANDBOX_DIR);
+
+    return [
+        'sandbox_file' => str_starts_with($sandbox_file, $sandbox_dir)
+            ? substr($sandbox_file, strlen($sandbox_dir))
+            : basename($sandbox_file),
+        'message' => is_string($details['message'] ?? null) ? $details['message'] : '',
+        'file' => is_string($details['file'] ?? null) ? $details['file'] : '',
+        'line' => is_int($details['line'] ?? null) ? $details['line'] : 0,
+    ];
+}
+
+/**
+ * The file that failed and its error, for the safe-mode notice of the Sandbox page.
+ *
+ * @param array{sandbox_file: string, message: string, file: string, line: int}|null $details
+ */
+function novamira_sandbox_crash_details_html(?array $details): string
+{
+    if ($details === null) {
+        return '';
+    }
+
+    $html = sprintf(
+        '<p>%s <code>%s</code></p>',
+        esc_html__('The file that failed:', domain: 'novamira'),
+        esc_html($details['sandbox_file']),
+    );
+    if ($details['message'] !== '') {
+        $html .= sprintf(
+            '<p>%s <code>%s</code></p>',
+            esc_html__('Error:', domain: 'novamira'),
+            esc_html($details['message']),
+        );
+    }
+    if ($details['file'] !== '') {
+        $html .= sprintf(
+            '<p>%s</p>',
+            $details['line'] > 0
+                ? sprintf(
+                    /* translators: 1: path of the file where PHP reported the error, 2: line number */
+                    esc_html__('Reported in %1$s on line %2$s.', domain: 'novamira'),
+                    '<code>' . esc_html($details['file']) . '</code>',
+                    esc_html((string) $details['line']),
+                )
+                : sprintf(
+                    /* translators: %s: path of the file where PHP reported the error */
+                    esc_html__('Reported in %s.', domain: 'novamira'),
+                    '<code>' . esc_html($details['file']) . '</code>',
+                ),
+        );
+    }
+
+    $html .= sprintf('<p>%s</p>', esc_html__(
+        'Fix or disable this file in the list below, then press Exit Safe Mode.',
+        domain: 'novamira',
+    ));
+
+    return $html;
+}
+
+/**
  * Closing line of the dashboard-wide safe-mode notice, pointing at the Sandbox page.
  */
 function novamira_sandbox_safe_mode_notice_link_html(): string

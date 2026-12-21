@@ -6,6 +6,7 @@ Unreleased
 * Tweak: An approved action now has at least 5 minutes to finish before it is shown as interrupted.
 * Tweak: Novamira Chat now checks its table when it is used, which saves a database query on the other requests of the site.
 * Tweak: On a network of sites, deleting a site now also removes the tables Novamira created for it.
+* Tweak: In safe mode, the Sandbox page now names the file that caused the error and shows its error, and you can disable that file there. Exit Safe Mode now asks before it deletes those details.
 * Fix: The AI change history now records an INSERT of several rows that sets their IDs itself from the IDs in the query.
 * Fix: The output of PHP code your AI runs now comes back whole when the code leaves an output buffer open.
 * Fix: On sites with a custom login address, an OAuth sign-in now keeps the values of the request as the AI client sent them.
