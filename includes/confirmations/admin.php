@@ -371,6 +371,26 @@ function script_strings(): array
             'execution_unknown' => __('Execution interrupted: inspect the site before retrying', domain: 'novamira'),
             'not_run' => __('Not run: an action before it did not complete', domain: 'novamira'),
         ],
+    ] + interrupt_strings();
+}
+
+/**
+ * The words of the button that releases an action stuck in Executing.
+ *
+ * @return array<string, string>
+ */
+function interrupt_strings(): array
+{
+    return [
+        'markInterrupted' => __('Mark as interrupted', domain: 'novamira'),
+        'stuckHelp' => __(
+            'Running for several minutes. If you know it stopped, for example because the server cut the request, mark it as interrupted to release it.',
+            domain: 'novamira',
+        ),
+        'confirmInterrupt' => __(
+            'Mark this action as interrupted? If it is in fact still running, it can still finish and its result is kept. Check the site before asking the AI to do it again.',
+            domain: 'novamira',
+        ),
     ];
 }
 
@@ -413,6 +433,11 @@ add_action('rest_api_init', static function (): void {
         'methods' => 'POST',
         'permission_callback' => __NAMESPACE__ . '\\decision_permission',
         'callback' => __NAMESPACE__ . '\\decide',
+    ]);
+    register_rest_route('novamira/v1', route: '/confirmations/(?P<id>[a-f0-9]{32})/interrupt', args: [
+        'methods' => 'POST',
+        'permission_callback' => __NAMESPACE__ . '\\decision_permission',
+        'callback' => __NAMESPACE__ . '\\mark_interrupted',
     ]);
 });
 
@@ -662,6 +687,9 @@ function save_settings(WP_REST_Request $request): WP_REST_Response|WP_Error
  */
 const DECISION_NONCE_ACTION = 'novamira_confirmation_decision';
 
+/** Seconds an action must have been executing before a person can mark it as interrupted. */
+const STUCK_AFTER = 300;
+
 /** Who can decide: the browser of someone who manages Novamira, with the nonce only AI Activity prints. */
 function decision_permission(WP_REST_Request $request): bool|WP_Error
 {
@@ -879,7 +907,63 @@ function card_record(array $lead): array
     if (count($members) > 1) {
         $card['actions'] = array_map(static fn(array $member): array => public_record($member, $members), $members);
     }
+    $card['interrupt_id'] = '';
+    foreach ($members as $member) {
+        if (!looks_stuck($member)) {
+            continue;
+        }
+        $card['interrupt_id'] = $member['id'];
+        break;
+    }
     return $card;
+}
+
+/**
+ * Whether an action has been executing long enough that a person may mark it as interrupted. A request whose PHP
+ * process was killed from outside cannot say so, and waits for execution_timeout(), up to an hour.
+ *
+ * @param array{state: string, started?: int, ...} $record
+ */
+function looks_stuck(array $record): bool
+{
+    return $record['state'] === 'executing' && ($record['started'] ?? time()) <= (time() - STUCK_AFTER);
+}
+
+/**
+ * Mark an executing action as interrupted, as execution_timeout() would later. If its process is still alive and
+ * finishes, finish_execution() stores the outcome over this state.
+ */
+function mark_interrupted(WP_REST_Request $request): WP_REST_Response|WP_Error
+{
+    /** @var mixed $id */
+    $id = $request->get_param('id');
+    $record = is_string($id) ? get_request($id) : null;
+    if ($record === null) {
+        return new WP_Error('not_found', __('Approval request not found.', domain: 'novamira'), ['status' => 404]);
+    }
+    $record = refresh_record($record);
+    if ($record['state'] !== 'executing') {
+        return new WP_Error('not_running', __('This action is no longer running.', domain: 'novamira'), [
+            'status' => 409,
+        ]);
+    }
+    if (!looks_stuck($record)) {
+        return new WP_Error(
+            'still_starting',
+            __(
+                'This action started a few minutes ago and may still be running. Wait, then reload the page.',
+                domain: 'novamira',
+            ),
+            ['status' => 409],
+        );
+    }
+    if (!transition($record, ['state' => 'execution_unknown'] + $record)) {
+        return new WP_Error('not_running', __('This action is no longer running.', domain: 'novamira'), [
+            'status' => 409,
+        ]);
+    }
+    $lead = get_request($record['block'] ?? $record['id']) ?? $record;
+    return new WP_REST_Response(card_record($lead));
 }
 
 function render_page(): void

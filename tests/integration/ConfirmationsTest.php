@@ -215,6 +215,16 @@ final class ConfirmationsTest extends TestCase
         self::assertSame('execution_unknown', $r['other_run_not_overwritten']);
     }
 
+    public function testAPersonCanReleaseAnActionStuckInExecuting(): void
+    {
+        $r = self::$result;
+        self::assertSame(['stuck', ''], $r['stuck_offered']);
+        self::assertSame(['still_starting', 'executing'], $r['stuck_fresh_refused']);
+        self::assertSame(['execution_unknown', 'execution_unknown'], $r['stuck_marked']);
+        self::assertSame('not_running', $r['stuck_again_refused']);
+        self::assertSame('completed', $r['stuck_result_kept']);
+    }
+
     public function testIdenticalCallsShareOneRequestAndPresenceBelongsToTheUser(): void
     {
         $r = self::$result;

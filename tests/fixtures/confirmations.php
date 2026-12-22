@@ -804,6 +804,24 @@ $out['other_run_not_overwritten'] = C\finish_execution(
     array_merge($other, ['state' => 'executing', 'started' => time() - 200]),
     array_merge($other, ['state' => 'completed']),
 )['state'];
+// On a host without a PHP time limit a cut request would wait an hour: a person can release it after a few minutes.
+ini_set('max_execution_time', '0');
+$stuck = array_merge($record, ['id' => 'stuck', 'state' => 'executing', 'started' => time() - C\STUCK_AFTER - 1]);
+unset($stuck['finished'], $stuck['block']);
+update_option(C\REQUEST_PREFIX . 'stuck', $stuck);
+$fresh = array_merge($stuck, ['id' => 'fresh', 'started' => time() - 60]);
+update_option(C\REQUEST_PREFIX . 'fresh', $fresh);
+$interrupt = static fn(string $id): mixed => C\mark_interrupted(new WP_REST_Request(['id' => $id, 'decision_nonce' => 'browser-nonce']));
+$out['stuck_offered'] = [C\card_record(C\get_request('stuck'))['interrupt_id'], C\card_record(C\get_request('fresh'))['interrupt_id']];
+$fresh_refused = $interrupt('fresh');
+$out['stuck_fresh_refused'] = [$fresh_refused instanceof WP_Error ? $fresh_refused->get_error_code() : null, C\get_request('fresh')['state']];
+$out['stuck_marked'] = [$interrupt('stuck')->data['state'] ?? null, C\get_request('stuck')['state']];
+$again = $interrupt('stuck');
+$out['stuck_again_refused'] = $again instanceof WP_Error ? $again->get_error_code() : null;
+$out['stuck_result_kept'] = C\finish_execution($stuck, array_merge($stuck, ['state' => 'completed', 'finished' => time(), 'result' => ['content' => []]]))['state'];
+delete_option(C\REQUEST_PREFIX . 'stuck');
+delete_option(C\REQUEST_PREFIX . 'fresh');
+ini_set('max_execution_time', '30');
 
 // Identical calls share one request through an atomically reserved key; presence belongs to one user.
 C\save_settings(new WP_REST_Request(['cutoff' => 7]));

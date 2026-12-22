@@ -1,3 +1,6 @@
+Unreleased
+* Tweak: In AI Activity, an approved action that has been shown as Executing for more than 5 minutes can now be marked as interrupted, so it no longer blocks the same action for up to an hour when the server cut it. If it was still running, its result is kept.
+
 v2.0.5 - 2026/12/21
 * Tweak: After you activate Novamira on a new installation, the Configuration page now opens once, where you previously had to look for it in the menu. Sites that already use Novamira are left where they are.
 * Tweak: The sandbox safe mode now also covers PHP errors in sandbox code that runs while WordPress starts.

@@ -487,7 +487,31 @@
         }
         approve.addEventListener('click', () => decide('approve'));
         reject.addEventListener('click', () => decide('reject'));
-        return { node, pill, approve, reject, actions: actionsBar, waiting, done, progress, ranLine, stateList, ids: memberIds(request) };
+
+        // An action whose PHP process was cut stays Executing until its time limit: a person can release it sooner.
+        const stuck = element('div', '', 'nm-actions');
+        const interrupt = element('button', strings.markInterrupted, 'button');
+        interrupt.type = 'button';
+        const stuckState = element('span', '', 'nm-state');
+        stuckState.setAttribute('aria-live', 'polite');
+        stuck.append(element('p', strings.stuckHelp, 'nm-meta'), interrupt, stuckState);
+        stuck.hidden = true;
+        node.append(stuck);
+        const card = { node, pill, approve, reject, actions: actionsBar, waiting, done, progress, ranLine, stateList, ids: memberIds(request), stuck, interruptId: '' };
+        interrupt.addEventListener('click', async () => {
+            // eslint-disable-next-line no-alert
+            if (!card.interruptId || !window.confirm(strings.confirmInterrupt)) return;
+            interrupt.disabled = true;
+            stuckState.textContent = '';
+            try {
+                await wp.apiFetch({ path: `${path}/${card.interruptId}/interrupt`, method: 'POST', data: { decision_nonce: decisionNonce } });
+            } catch (error) {
+                stuckState.textContent = error.message || '';
+            }
+            interrupt.disabled = false;
+            await refresh();
+        });
+        return card;
     }
 
     // Each call of a decided block, with its state, and how many ran.
@@ -558,6 +582,8 @@
             card.waiting.hidden = !pending;
             card.done.hidden = pending;
             showProgress(card, request);
+            card.interruptId = request.interrupt_id || '';
+            card.stuck.hidden = !card.interruptId;
             if (pending) card.waiting.update();
         });
         for (const [id, card] of cards) {
