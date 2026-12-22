@@ -1,5 +1,6 @@
 Unreleased
 * Tweak: In AI Activity, an approved action that has been shown as Executing for more than 5 minutes can now be marked as interrupted, so it no longer blocks the same action for up to an hour when the server cut it. If it was still running, its result is kept.
+* Tweak: The ChatGPT.com setup steps on the Configuration page now follow the current route in ChatGPT, through Plugins and "Add custom MCP server", and no longer ask to turn on Developer mode.
 * Fix: The Block Editor Queue no longer makes the browser ask to confirm leaving the page between posts on sites where another script adds its own leave warning to the editor.
 
 v2.0.5 - 2026/12/21

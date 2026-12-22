@@ -527,9 +527,9 @@ function novamira_oauth_native_claude_code(string $mcp_name, string $mcp_url): s
 }
 
 /**
- * Steps for ChatGPT's developer-mode plugin: turn on developer mode, create a plugin, paste the
- * OAuth server URL. ChatGPT reaches the server from OpenAI's cloud, so this is only offered on a
- * publicly reachable site (see novamira_build_oauth_configs()).
+ * Steps for ChatGPT's custom MCP server plugin: add the server from Plugins, paste the OAuth server
+ * URL, sign in and install. ChatGPT reaches the server from OpenAI's cloud, so this is only offered
+ * on a publicly reachable site (see novamira_build_oauth_configs()).
  *
  * @return list<array<string, string>>
  */
@@ -537,16 +537,9 @@ function novamira_oauth_chatgpt_steps(string $mcp_name, string $mcp_url): array
 {
     return [
         [
-            'title' => __('Enable developer mode', domain: 'novamira'),
+            'title' => __('Add a custom MCP server', domain: 'novamira'),
             'body' => __(
-                'In ChatGPT, open Settings, go to Security and login, and turn on Developer mode. This is the only way to add plugins that OpenAI has not reviewed, and yours will always be one of those: it connects directly to your own site, so it can never be published as a reviewed plugin. The warning ChatGPT shows is expected.',
-                domain: 'novamira',
-            ),
-        ],
-        [
-            'title' => __('Create a plugin', domain: 'novamira'),
-            'body' => __(
-                'In Settings, open Plugins and press the button in the top right to create a new plugin. Give it this name, or one you’ll recognize with "Novamira" in it:',
+                'In ChatGPT, open Plugins, press the + button and choose "Add custom MCP server". If the option is missing, check your ChatGPT plan: OpenAI documents it for Business, Enterprise and Edu, and in a workspace it can be reserved to admins. Give the server this name, or one you’ll recognize with "Novamira" in it:',
                 domain: 'novamira',
             ),
             'copy' => $mcp_name,
@@ -554,10 +547,17 @@ function novamira_oauth_chatgpt_steps(string $mcp_name, string $mcp_url): array
         [
             'title' => __('Enter the server URL', domain: 'novamira'),
             'body' => __(
-                'Paste the URL below as the Server URL, keep Authentication set to OAuth, tick "I understand and want to continue", and press Create. Then sign in when the browser opens.',
+                'Under Connection, paste the URL below as the Server URL and keep Authentication set to OAuth. Tick "I understand and want to continue": the warning ChatGPT shows is expected, because the server is your own site and not one OpenAI has reviewed. Then press "Create as a plugin".',
                 domain: 'novamira',
             ),
             'copy' => $mcp_url,
+        ],
+        [
+            'title' => __('Sign in and install', domain: 'novamira'),
+            'body' => __(
+                'Sign in to WordPress when the browser opens. ChatGPT then shows the tools it found: install the plugin and start a new chat to use it.',
+                domain: 'novamira',
+            ),
         ],
     ];
 }
