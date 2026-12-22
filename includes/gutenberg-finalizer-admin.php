@@ -724,12 +724,17 @@ function gutenberg_finalizer_script(): string
             };
 
             const navigateEditorFrame = ( editorUrl ) => {
-                const frame = ensureEditorFrame();
+                const previousFrame = ensureEditorFrame();
 
                 const nextUrl = sameOriginEditorUrl( editorUrl );
                 if ( editorFrameUrl === nextUrl ) {
                     return editorFrameLoadPromise;
                 }
+
+                // An editor that is already loaded can ask the browser to confirm leaving it, through its own
+                // listeners or those of other plugins. The browser does not ask when a frame is removed, so each
+                // post is loaded in a new frame.
+                const frame = previousFrame.cloneNode( false );
 
                 editorFrameUrl = nextUrl;
                 editorFrameDiagnostic = null;
@@ -758,6 +763,8 @@ function gutenberg_finalizer_script(): string
 
                     frame.addEventListener( 'load', onLoad );
                     frame.src = nextUrl;
+                    previousFrame.replaceWith( frame );
+                    editorFrame = frame;
                 } );
                 editorFrameLoadPromise.catch( () => {
                     if ( editorFrameUrl === nextUrl ) {
