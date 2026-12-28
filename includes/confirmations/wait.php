@@ -79,7 +79,7 @@ function stream_url(string $id, int $created): string
  */
 function wait_command(string $id, int $created): string
 {
-    $url = escapeshellarg(stream_url($id, $created));
+    $url = novamira_shell_quote(stream_url($id, $created));
     return (
         'f=0; while :; do r=$(curl -sS -N --max-time '
         . (STREAM_DURATION_SECONDS + 20)

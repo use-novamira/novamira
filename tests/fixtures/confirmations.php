@@ -269,6 +269,11 @@ function novamira_sandbox_file_is_disabled(string $path): bool { return is_file(
 function wp_upload_dir($time = null, $create_dir = true, $refresh_cache = false) { return ['basedir' => $GLOBALS['test_root'] . '/wp-content/uploads']; }
 require $argv[1] . '/vendor/autoload.php';
 require $argv[1] . '/vendor/novamira/mcp-adapter/autoload.php';
+// Stands in for helpers.php's quoting, which this fixture does not load.
+function novamira_shell_quote(string $value): string
+{
+    return "'" . str_replace("'", "'\\''", $value) . "'";
+}
 require $argv[1] . '/includes/confirmations/bootstrap.php';
 
 use Novamira\Vendor\WP\MCP\Core\McpServer;
