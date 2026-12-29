@@ -162,10 +162,11 @@ function redirect_to_authorization_page(): void
     $parameters = authorization_parameters($_GET);
 
     $url = authorization_page_url($parameters);
-    // Logged-out visitors go through wp_login_url(), which login-hiding plugins rewrite to their
-    // custom page; requesting wp-admin directly would get their 404 instead of a login form.
+    // A signed-out visitor signs in first and comes back to the authorization page: requesting
+    // wp-admin directly would get a login-hiding plugin's 404 instead of a login form.
     if (!is_user_logged_in()) {
-        $url = wp_login_url($url);
+        \Novamira\SignIn\send_signed_out_visitor_to_login($url);
+        exit();
     }
     nocache_headers();
     if (!wp_safe_redirect($url)) {
