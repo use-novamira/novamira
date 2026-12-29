@@ -28,7 +28,7 @@ function redirect_workspace_path(): void
 
     $workspace_url = \admin_url('admin-post.php?action=novamira-visual');
     if (!\is_user_logged_in()) {
-        \wp_safe_redirect(\wp_login_url($workspace_url));
+        \Novamira\SignIn\send_signed_out_visitor_to_login($workspace_url);
         exit();
     }
 
@@ -67,7 +67,9 @@ class Workspace
             'authenticated' => $can_manage && \novamira_admin_ui_visible(),
             'loggedIn' => $logged_in,
             'canManage' => $can_manage,
-            'recoverUrl' => $logged_in ? $workspace_url : \wp_login_url($workspace_url),
+            // Only for someone who is signed in: the check also answers visitors who are not, and an open
+            // workspace already holds the login address it was given when it loaded.
+            'recoverUrl' => $logged_in ? $workspace_url : null,
             // A workspace that was open before read mode was turned on learns it here and stops.
             'readMode' => $read_mode,
             'readModeMessage' => $read_mode ? \novamira_read_mode_blocked_message('Novamira Visual') : '',
@@ -219,7 +221,7 @@ class Workspace
         $request_params = \wp_unslash($_GET);
         $redirect_to = \add_query_arg($request_params, \admin_url('admin-post.php'));
 
-        \wp_safe_redirect(\wp_login_url($redirect_to));
+        \Novamira\SignIn\send_signed_out_visitor_to_login($redirect_to);
         exit();
     }
 

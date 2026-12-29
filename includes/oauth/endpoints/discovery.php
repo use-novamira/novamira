@@ -203,7 +203,8 @@ function protected_resource_document(): array
 /**
  * Login-hiding plugins (WPS Hide Login, Solid Security and similar) answer wp-admin requests from
  * logged-out visitors with a 404, so the browser never reaches their custom login page. Those sites
- * get a front-end entry that sends the visitor through wp_login_url(), which such plugins rewrite.
+ * get a front-end entry, which a logged-out visitor can open and which has them sign in before it
+ * leads on to the authorization page (see Novamira\SignIn).
  * Every other site keeps the wp-admin address, which a coming-soon page or a page cache in front
  * of the home page cannot intercept.
  */
